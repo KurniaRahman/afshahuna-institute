@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary-dark: #14532D;
+  --color-primary-accent: #00A650;
+  --color-bg-primary: #FFFFFF;
+  --color-bg-surface: #F4F7F5;
+  --color-text-primary: #111827;
+  --color-text-secondary: #4B5563;
+  --color-border-subtle: #E5E7EB;
+  --color-border-mint: #D1FAE5;
+  --color-alert-breaking: #DC2626;
+  --color-highlight-offline: #D97706;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: var(--font-amiri), "Scheherazade New", serif;
+}
+
+body {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+[dir="rtl"],
+.arabic-text {
+  font-family: var(--font-arabic);
+  font-size: 1.25em;
+  line-height: 2;
+}

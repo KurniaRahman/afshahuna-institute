@@ -1,0 +1,308 @@
+import 'dotenv/config';
+import bcrypt from 'bcryptjs';
+import { eq } from 'drizzle-orm';
+import { drizzle } from 'drizzle-orm/postgres-js';
+import postgres from 'postgres';
+import * as schema from './schema';
+
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  console.error('ERROR: DATABASE_URL is not configured in environment.');
+  process.exit(1);
+}
+
+const client = postgres(connectionString, { max: 1, prepare: false });
+const db = drizzle(client, { schema });
+
+interface CategorySeed {
+  name: string;
+  slug: string;
+  module: 'publikasi' | 'katalog_kelas' | 'kelas_intensif';
+  sortOrder: number;
+  children?: Omit<CategorySeed, 'children'>[];
+}
+
+const CATEGORY_TREE: CategorySeed[] = [
+  // 1. Katalog Kelas
+  {
+    name: 'Bahasa Arab',
+    slug: 'bahasa-arab',
+    module: 'katalog_kelas',
+    sortOrder: 1,
+  },
+  {
+    name: 'Islamic Studies',
+    slug: 'islamic-studies',
+    module: 'katalog_kelas',
+    sortOrder: 2,
+    children: [
+      {
+        name: "Al-Qur'an",
+        slug: 'al-quran',
+        module: 'katalog_kelas',
+        sortOrder: 1,
+      },
+      {
+        name: 'Kajian Turats',
+        slug: 'kajian-turats',
+        module: 'katalog_kelas',
+        sortOrder: 2,
+      },
+    ],
+  },
+  {
+    name: 'Pendampingan Tugas Akhir (Skripsi dan Tesis)',
+    slug: 'pendampingan-tugas-akhir',
+    module: 'katalog_kelas',
+    sortOrder: 3,
+  },
+  {
+    name: 'Pendampingan Riset Artikel',
+    slug: 'pendampingan-riset-artikel',
+    module: 'katalog_kelas',
+    sortOrder: 4,
+  },
+  // 2. Kelas Intensif
+  {
+    name: 'Kelas Penelitian Kuantitatif',
+    slug: 'penelitian-kuantitatif',
+    module: 'kelas_intensif',
+    sortOrder: 1,
+  },
+  {
+    name: 'Kelas Penelitian Kualitatif',
+    slug: 'penelitian-kualitatif',
+    module: 'kelas_intensif',
+    sortOrder: 2,
+  },
+  {
+    name: 'Kelas Privat',
+    slug: 'kelas-privat',
+    module: 'kelas_intensif',
+    sortOrder: 3,
+  },
+  {
+    name: 'Kelas Kelompok',
+    slug: 'kelas-kelompok',
+    module: 'kelas_intensif',
+    sortOrder: 4,
+  },
+  // 3. Publikasi
+  {
+    name: 'Kajian Naskah',
+    slug: 'kajian-naskah',
+    module: 'publikasi',
+    sortOrder: 1,
+  },
+  {
+    name: 'Studi Bahasa',
+    slug: 'studi-bahasa',
+    module: 'publikasi',
+    sortOrder: 2,
+  },
+  {
+    name: 'Berita Keilmuan',
+    slug: 'berita-keilmuan',
+    module: 'publikasi',
+    sortOrder: 3,
+  },
+  {
+    name: 'Pemikiran Islam',
+    slug: 'pemikiran-islam',
+    module: 'publikasi',
+    sortOrder: 4,
+  },
+];
+
+async function upsertCategory(
+  item: Omit<CategorySeed, 'children'>,
+  parentId: string | null = null
+): Promise<string> {
+  await db
+    .insert(schema.categories)
+    .values({
+      name: item.name,
+      slug: item.slug,
+      module: item.module,
+      parentId,
+      sortOrder: item.sortOrder,
+    })
+    .onConflictDoNothing({ target: schema.categories.slug });
+
+  const [existing] = await db
+    .select({ id: schema.categories.id })
+    .from(schema.categories)
+    .where(eq(schema.categories.slug, item.slug))
+    .limit(1);
+
+  if (!existing) {
+    throw new Error(`Failed to resolve category slug: ${item.slug}`);
+  }
+  return existing.id;
+}
+
+async function seedUsers() {
+  const defaultPassword = process.env.SEED_DEFAULT_PASSWORD ?? 'Afsahuna2026!';
+  const passwordHash = await bcrypt.hash(defaultPassword, 12);
+
+  const initialUsers = [
+    {
+      name: 'Developer Afsahuna',
+      email: 'dev@afsahunainstitute.id',
+      passwordHash,
+      role: 'developer' as const,
+      bio: 'System Administrator & Lead Software Engineer Afsahuna Institute.',
+      isActive: true,
+    },
+    {
+      name: 'Super Admin Afsahuna',
+      email: 'admin@afsahunainstitute.id',
+      passwordHash,
+      role: 'super_admin' as const,
+      bio: 'Pengelola operasional utama portal Afsahuna Institute.',
+      isActive: true,
+    },
+    {
+      name: 'Redaktur Utama',
+      email: 'redaksi@afsahunainstitute.id',
+      passwordHash,
+      role: 'redaktur' as const,
+      bio: 'Tim Redaksi Kajian Naskah, Bahasa Arab, dan Esai Keilmuan.',
+      isActive: true,
+    },
+  ];
+
+  await db
+    .insert(schema.users)
+    .values(initialUsers)
+    .onConflictDoNothing({ target: schema.users.email });
+}
+
+async function seedCategories() {
+  for (const cat of CATEGORY_TREE) {
+    const parentId = await upsertCategory(cat, null);
+    if (cat.children?.length) {
+      for (const child of cat.children) {
+        await upsertCategory(child, parentId);
+      }
+    }
+  }
+}
+
+async function seedTags() {
+  const initialTags = [
+    { name: 'Filologi', slug: 'filologi' },
+    { name: 'Turats', slug: 'turats' },
+    { name: 'Bahasa Arab', slug: 'bahasa-arab' },
+    { name: 'Metodologi Riset', slug: 'metodologi-riset' },
+    { name: 'Manuskrip Nusantara', slug: 'manuskrip-nusantara' },
+  ];
+
+  await db
+    .insert(schema.tags)
+    .values(initialTags)
+    .onConflictDoNothing({ target: schema.tags.slug });
+}
+
+async function seedSiteSettings() {
+  const settingsData = [
+    {
+      key: 'general',
+      value: {
+        siteName: 'Afsahuna Institute',
+        tagline: 'Pusat Studi Naskah, Bahasa Arab & Pendampingan Riset Keilmuan',
+        whatsappNumber: '6281234567890',
+        editorialEmail: 'redaksi@afsahunainstitute.id',
+        address: 'Yogyakarta, Indonesia',
+        operationalHours: 'Senin–Sabtu, 08.30–16.30 WIB',
+        socials: {
+          instagram: 'https://instagram.com/afsahunainstitute',
+          youtube: 'https://youtube.com/@afsahunainstitute',
+          facebook: 'https://facebook.com/afsahunainstitute',
+        },
+      },
+    },
+    {
+      key: 'announcement_bar',
+      value: {
+        isActive: true,
+        text: 'Pendaftaran Kelas Bahasa Arab, Kajian Turats & Pendampingan Tugas Akhir Batch Baru Telah Dibuka!',
+        linkUrl: '/katalog-kelas',
+        linkLabel: 'Lihat Katalog',
+      },
+    },
+    {
+      key: 'proofreading_page',
+      value: {
+        title: 'Layanan Proofreading & Penyuntingan Naskah Ilmiah',
+        subtitle:
+          'Penyuntingan bahasa Indonesia akademik, kaidah PUEBI/EYD V, transliterasi Arab-Latin, serta perapihan sitasi ilmiah.',
+        documentTypes: ['Skripsi', 'Tesis', 'Artikel Jurnal', 'Naskah Buku'],
+        estimatedTurnaround: '3–7 Hari Kerja (tersedia layanan ekspres)',
+        pricingGuide: 'Mulai dari Rp 15.000 / halaman atau sesuai volume kata dan tingkat kompleksitas naskah.',
+      },
+    },
+    {
+      key: 'about_page',
+      value: {
+        title: 'Tentang Afsahuna Institute',
+        description:
+          'Afsahuna Institute adalah lembaga pusat studi naskah dan bahasa yang berfokus pada pendalaman ilmu-ilmu keislaman melalui pendekatan kebahasaan, riset akademik, dan layanan pendampingan ilmiah.',
+      },
+    },
+    {
+      key: 'contact_page',
+      value: {
+        title: 'Hubungi Afsahuna Institute',
+        description: 'Silakan hubungi sekretariat atau tim redaksi kami untuk konsultasi program kelas, pendampingan riset, maupun pengiriman naskah.',
+      },
+    },
+    {
+      key: 'help_page',
+      value: {
+        title: 'Pusat Bantuan & Panduan Kirim Tulisan',
+        submissionEmail: 'redaksi@afsahunainstitute.id',
+        submissionGuidelines: [
+          'Naskah berupa Esai (800–1.500 kata) atau Kajian Naskah/Artikel Ilmiah (1.500–3.500 kata).',
+          'Format dokumen Microsoft Word (.docx) dengan font rapi dan sitasi yang jelas.',
+          'Sertakan biodata singkat penulis, afiliasi lembaga, dan nomor WhatsApp aktif.',
+        ],
+        faqs: [
+          {
+            question: 'Apakah kelas tersedia secara Online dan Offline?',
+            answer:
+              'Ya. Setiap program pada Katalog Kelas dan Kelas Intensif mencantumkan label metode pelaksanaan Online, Offline, atau Hybrid beserta informasi lokasinya.',
+          },
+          {
+            question: 'Bagaimana cara mendaftar kelas atau layanan Proofreading?',
+            answer:
+              'Pilih program yang diminati, isi formulir pendaftaran singkat pada halaman detail, lalu Anda akan diarahkan otomatis ke WhatsApp admin resmi untuk konfirmasi.',
+          },
+        ],
+      },
+    },
+  ];
+
+  await db
+    .insert(schema.siteSettings)
+    .values(settingsData)
+    .onConflictDoNothing({ target: schema.siteSettings.key });
+}
+
+async function main() {
+  console.log('Running Afsahuna Institute idempotent database seed...');
+  await seedUsers();
+  await seedCategories();
+  await seedTags();
+  await seedSiteSettings();
+  console.log('Database seed completed successfully.');
+}
+
+main()
+  .catch((err) => {
+    console.error('Database seed failed:', err);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await client.end();
+  });
