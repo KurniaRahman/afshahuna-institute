@@ -7,7 +7,7 @@ export const revalidate = 120;
 export const metadata: Metadata = {
   title: 'Esai Keilmuan & Kebahasaan',
   description:
-    'Kumpulan esai intelektual, refleksi bahasa Arab, filologi naskah, dan pemikiran keislaman Afsahuna Institute.',
+    'Kumpulan esai intelektual, refleksi bahasa Arab, filologi naskah, dan pemikiran keislaman Afshahuna Institute.',
 };
 
 interface EsaiIndexPageProps {

@@ -18,7 +18,7 @@ export default async function AdminDashboardPage() {
           Dashboard Ringkasan CMS
         </h1>
         <p className="mt-1 text-sm text-[#4B5563]">
-          Pantau status naskah publikasi, program kelas aktif, dan pendaftaran masuk Afsahuna Institute.
+          Pantau status naskah publikasi, program kelas aktif, dan pendaftaran masuk Afshahuna Institute.
         </p>
 
         {!stats.isDatabaseConnected && (

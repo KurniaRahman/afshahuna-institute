@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     const formData = await request.formData();
     const file = formData.get('file');
     const folderRaw = String(formData.get('folder') || 'covers') as MediaFolder;
-    const prefix = String(formData.get('prefix') || 'afsahuna');
+    const prefix = String(formData.get('prefix') || 'afshahuna');
 
     if (!(file instanceof File)) {
       return NextResponse.json({ error: 'Berkas unggahan wajib disertakan.' }, { status: 400 });

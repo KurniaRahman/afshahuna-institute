@@ -5,7 +5,7 @@ import * as schema from './schema';
 const connectionString = process.env.DATABASE_URL;
 
 declare global {
-  var __afsahunaPgClient: ReturnType<typeof postgres> | undefined;
+  var __afshahunaPgClient: ReturnType<typeof postgres> | undefined;
 }
 
 function getPgClient() {
@@ -14,12 +14,12 @@ function getPgClient() {
   }
 
   if (process.env.NODE_ENV !== 'production') {
-    if (!globalThis.__afsahunaPgClient) {
-      globalThis.__afsahunaPgClient = postgres(connectionString, {
+    if (!globalThis.__afshahunaPgClient) {
+      globalThis.__afshahunaPgClient = postgres(connectionString, {
         prepare: false,
       });
     }
-    return globalThis.__afsahunaPgClient;
+    return globalThis.__afshahunaPgClient;
   }
 
   return postgres(connectionString, { prepare: false });

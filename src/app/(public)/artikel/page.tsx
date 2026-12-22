@@ -7,7 +7,7 @@ export const revalidate = 120;
 export const metadata: Metadata = {
   title: 'Artikel, Berita Keilmuan & Kajian Naskah',
   description:
-    'Artikel kajian manuskrip turats, studi bahasa Arab, serta laporan berita keilmuan Afsahuna Institute lengkap dengan unduhan PDF.',
+    'Artikel kajian manuskrip turats, studi bahasa Arab, serta laporan berita keilmuan Afshahuna Institute lengkap dengan unduhan PDF.',
 };
 
 interface ArtikelIndexPageProps {
@@ -39,7 +39,7 @@ export default async function ArtikelIndexPage({ searchParams }: ArtikelIndexPag
       type="artikel"
       basePath="/artikel"
       heading="Artikel & Kajian Naskah"
-      subtitle="Kajian filologi naskah klasik berlampiran PDF, telaah kebahasaan, serta berita kegiatan ilmiah Afsahuna Institute."
+      subtitle="Kajian filologi naskah klasik berlampiran PDF, telaah kebahasaan, serta berita kegiatan ilmiah Afshahuna Institute."
       data={data}
       currentFilters={{
         q: params.q,

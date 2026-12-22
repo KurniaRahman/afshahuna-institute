@@ -52,7 +52,7 @@ export default async function AdminLayout({
               CMS
             </span>
             <span className="font-heading text-base font-bold">
-              Afsahuna Institute Admin
+              Afshahuna Institute Admin
             </span>
           </div>
 

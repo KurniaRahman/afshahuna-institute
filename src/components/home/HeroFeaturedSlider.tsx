@@ -35,13 +35,20 @@ export function HeroFeaturedSlider({ slides }: HeroFeaturedSliderProps) {
     <article className="relative overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#14532D] text-white shadow-sm">
       {/* Background image or subtle editorial gradient */}
       {current.coverImageUrl ? (
-        <Image
-          src={current.coverImageUrl}
-          alt={current.title}
-          fill
-          className="object-cover opacity-35"
-          priority
-        />
+        <>
+          <Image
+            src={current.coverImageUrl}
+            alt={current.title}
+            fill
+            sizes="(max-width: 1024px) 100vw, 66vw"
+            className="object-cover"
+            priority
+          />
+          <div
+            className="absolute inset-0 bg-gradient-to-t from-[#0b2f19]/95 via-[#14532D]/70 to-[#14532D]/40"
+            aria-hidden="true"
+          />
+        </>
       ) : (
         <div
           className="absolute inset-0 bg-gradient-to-br from-[#14532D] via-[#114424] to-[#0b2f19]"

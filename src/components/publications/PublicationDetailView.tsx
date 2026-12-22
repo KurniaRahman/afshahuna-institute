@@ -306,7 +306,7 @@ export function PublicationDetailView({ article, siteUrl }: PublicationDetailVie
                     Kelas Bahasa Arab &amp; Kajian Turats
                   </h3>
                   <p className="text-xs leading-relaxed text-[#4B5563]">
-                    Pelajari kaidah nahwu-shorof terapan dan metodologi telaah manuskrip klasik bersama pembimbing Afsahuna Institute.
+                    Pelajari kaidah nahwu-shorof terapan dan metodologi telaah manuskrip klasik bersama pembimbing Afshahuna Institute.
                   </p>
                   <Link
                     href="/katalog-kelas"

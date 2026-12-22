@@ -37,7 +37,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
           type="email"
           required
           autoComplete="email"
-          placeholder="redaksi@afsahunainstitute.id"
+          placeholder="redaksi@afshahunainstitute.id"
           className="mt-1.5 w-full rounded-lg border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#4B5563]/60 focus:border-[#14532D] focus:outline-none focus:ring-2 focus:ring-[#14532D]/20"
         />
       </div>

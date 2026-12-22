@@ -16,7 +16,7 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
         <div className="mb-6 flex flex-col items-center text-center">
           <Image
             src="/logo_only.jpeg"
-            alt="Logo Afsahuna Institute"
+            alt="Logo Afshahuna Institute"
             width={56}
             height={56}
             className="h-14 w-14 rounded-xl border border-[#E5E7EB] object-cover"
@@ -29,7 +29,7 @@ export default async function AdminLoginPage({ searchParams }: AdminLoginPagePro
             Masuk Redaksi &amp; Admin
           </h1>
           <p className="mt-1 text-sm text-[#4B5563]">
-            Afsahuna Institute — Kelola publikasi, program kelas, dan pendaftaran.
+            Afshahuna Institute — Kelola publikasi, program kelas, dan pendaftaran.
           </p>
         </div>
 

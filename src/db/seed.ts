@@ -142,29 +142,29 @@ async function upsertCategory(
 }
 
 async function seedUsers() {
-  const defaultPassword = process.env.SEED_DEFAULT_PASSWORD ?? 'Afsahuna2026!';
+  const defaultPassword = process.env.SEED_DEFAULT_PASSWORD ?? 'Afshahuna2026!';
   const passwordHash = await bcrypt.hash(defaultPassword, 12);
 
   const initialUsers = [
     {
-      name: 'Developer Afsahuna',
-      email: 'dev@afsahunainstitute.id',
+      name: 'Developer Afshahuna',
+      email: 'dev@afshahunainstitute.id',
       passwordHash,
       role: 'developer' as const,
-      bio: 'System Administrator & Lead Software Engineer Afsahuna Institute.',
+      bio: 'System Administrator & Lead Software Engineer Afshahuna Institute.',
       isActive: true,
     },
     {
-      name: 'Super Admin Afsahuna',
-      email: 'admin@afsahunainstitute.id',
+      name: 'Super Admin Afshahuna',
+      email: 'admin@afshahunainstitute.id',
       passwordHash,
       role: 'super_admin' as const,
-      bio: 'Pengelola operasional utama portal Afsahuna Institute.',
+      bio: 'Pengelola operasional utama portal Afshahuna Institute.',
       isActive: true,
     },
     {
       name: 'Redaktur Utama',
-      email: 'redaksi@afsahunainstitute.id',
+      email: 'redaksi@afshahunainstitute.id',
       passwordHash,
       role: 'redaktur' as const,
       bio: 'Tim Redaksi Kajian Naskah, Bahasa Arab, dan Esai Keilmuan.',
@@ -209,16 +209,16 @@ async function seedSiteSettings() {
     {
       key: 'general',
       value: {
-        siteName: 'Afsahuna Institute',
+        siteName: 'Afshahuna Institute',
         tagline: 'Pusat Studi Naskah, Bahasa Arab & Pendampingan Riset Keilmuan',
         whatsappNumber: '6281234567890',
-        editorialEmail: 'redaksi@afsahunainstitute.id',
+        editorialEmail: 'redaksi@afshahunainstitute.id',
         address: 'Yogyakarta, Indonesia',
         operationalHours: 'Senin–Sabtu, 08.30–16.30 WIB',
         socials: {
-          instagram: 'https://instagram.com/afsahunainstitute',
-          youtube: 'https://youtube.com/@afsahunainstitute',
-          facebook: 'https://facebook.com/afsahunainstitute',
+          instagram: 'https://instagram.com/afshahunainstitute',
+          youtube: 'https://youtube.com/@afshahunainstitute',
+          facebook: 'https://facebook.com/afshahunainstitute',
         },
       },
     },
@@ -245,15 +245,15 @@ async function seedSiteSettings() {
     {
       key: 'about_page',
       value: {
-        title: 'Tentang Afsahuna Institute',
+        title: 'Tentang Afshahuna Institute',
         description:
-          'Afsahuna Institute adalah lembaga pusat studi naskah dan bahasa yang berfokus pada pendalaman ilmu-ilmu keislaman melalui pendekatan kebahasaan, riset akademik, dan layanan pendampingan ilmiah.',
+          'Afshahuna Institute adalah lembaga pusat studi naskah dan bahasa yang berfokus pada pendalaman ilmu-ilmu keislaman melalui pendekatan kebahasaan, riset akademik, dan layanan pendampingan ilmiah.',
       },
     },
     {
       key: 'contact_page',
       value: {
-        title: 'Hubungi Afsahuna Institute',
+        title: 'Hubungi Afshahuna Institute',
         description: 'Silakan hubungi sekretariat atau tim redaksi kami untuk konsultasi program kelas, pendampingan riset, maupun pengiriman naskah.',
       },
     },
@@ -261,7 +261,7 @@ async function seedSiteSettings() {
       key: 'help_page',
       value: {
         title: 'Pusat Bantuan & Panduan Kirim Tulisan',
-        submissionEmail: 'redaksi@afsahunainstitute.id',
+        submissionEmail: 'redaksi@afshahunainstitute.id',
         submissionGuidelines: [
           'Naskah berupa Esai (800–1.500 kata) atau Kajian Naskah/Artikel Ilmiah (1.500–3.500 kata).',
           'Format dokumen Microsoft Word (.docx) dengan font rapi dan sitasi yang jelas.',
@@ -293,7 +293,7 @@ async function seedSamplePublications() {
   const [redaktur] = await db
     .select({ id: schema.users.id })
     .from(schema.users)
-    .where(eq(schema.users.email, 'redaksi@afsahunainstitute.id'))
+    .where(eq(schema.users.email, 'redaksi@afshahunainstitute.id'))
     .limit(1);
 
   const [catKajian, catBahasa, catBerita] = await Promise.all([
@@ -385,9 +385,9 @@ async function seedSamplePublications() {
       title: 'Simposium Studi Al-Qur’an & Turats 2026: Menghubungkan Tradisi Pesantren dan Riset Modern',
       slug: 'simposium-studi-alquran-turats-2026',
       excerpt:
-        'Laporan kegiatan forum keilmuan Afsahuna Institute bersama para peneliti naskah dan akademisi studi Islam di Yogyakarta.',
+        'Laporan kegiatan forum keilmuan Afshahuna Institute bersama para peneliti naskah dan akademisi studi Islam di Yogyakarta.',
       content: `
-        <p>Afsahuna Institute menyelenggarakan Simposium Studi Al-Qur'an &amp; Turats 2026 sebagai ruang temu antara tradisi keilmuan pesantren dan metodologi riset perguruan tinggi kontemporer.</p>
+        <p>Afshahuna Institute menyelenggarakan Simposium Studi Al-Qur'an &amp; Turats 2026 sebagai ruang temu antara tradisi keilmuan pesantren dan metodologi riset perguruan tinggi kontemporer.</p>
         <h2>Agenda Utama Forum Keilmuan</h2>
         <ul>
           <li>Bedah manuskrip tafsir Nusantara abad ke-19.</li>
@@ -398,7 +398,7 @@ async function seedSamplePublications() {
       authorId: redaktur.id,
       categoryId: catBerita[0].id,
       eventDate: '2026-12-02',
-      eventLocation: 'Sekretariat Afsahuna Institute, Yogyakarta',
+      eventLocation: 'Sekretariat Afshahuna Institute, Yogyakarta',
       readingTimeMinutes: 4,
       isHeadline: true,
       isEditorsPick: false,
@@ -439,7 +439,7 @@ async function seedSamplePublications() {
 }
 
 async function main() {
-  console.log('Running Afsahuna Institute idempotent database seed...');
+  console.log('Running Afshahuna Institute idempotent database seed...');
   await seedUsers();
   await seedCategories();
   await seedTags();

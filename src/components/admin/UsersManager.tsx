@@ -101,7 +101,7 @@ export function UsersManager({
               name="email"
               type="email"
               required
-              placeholder="editor@afsahunainstitute.id"
+              placeholder="editor@afshahunainstitute.id"
               className="mt-1 w-full rounded-lg border border-[#E5E7EB] px-3 py-2 text-sm text-[#111827] focus:border-[#14532D] focus:outline-none focus:ring-2 focus:ring-[#14532D]/20"
             />
           </div>

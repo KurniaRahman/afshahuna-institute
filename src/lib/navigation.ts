@@ -64,7 +64,7 @@ export function buildWhatsAppUrl(phoneNumber: string, message?: string): string 
   const normalized = digits.startsWith('0') ? `62${digits.slice(1)}` : digits;
   const text = message
     ? `?text=${encodeURIComponent(message)}`
-    : `?text=${encodeURIComponent('Assalamualaikum, saya ingin berkonsultasi mengenai program Afsahuna Institute.')}`;
+    : `?text=${encodeURIComponent('Assalamualaikum, saya ingin berkonsultasi mengenai program Afshahuna Institute.')}`;
   return `https://wa.me/${normalized}${text}`;
 }
 

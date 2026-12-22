@@ -4,7 +4,7 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 export type MediaFolder = 'covers' | 'posters' | 'pdfs' | 'ads' | 'avatars';
 
-const DEFAULT_BUCKET = process.env.SUPABASE_STORAGE_BUCKET || 'afsahuna-media';
+const DEFAULT_BUCKET = process.env.SUPABASE_STORAGE_BUCKET || 'afshahuna-media';
 
 const IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const PDF_MIME_TYPES = new Set(['application/pdf']);
@@ -69,7 +69,7 @@ function buildSafeObjectPath(file: File, folder: MediaFolder, fileNamePrefix: st
   const rawExt = file.name.split('.').pop()?.toLowerCase() || '';
   const safeExt = rawExt.replace(/[^a-z0-9]/g, '') || (folder === 'pdfs' ? 'pdf' : 'webp');
   const sanitizedPrefix =
-    fileNamePrefix.replace(/[^a-z0-9-_]/gi, '-').replace(/-+/g, '-').toLowerCase() || 'afsahuna';
+    fileNamePrefix.replace(/[^a-z0-9-_]/gi, '-').replace(/-+/g, '-').toLowerCase() || 'afshahuna';
   const randomSuffix = Math.random().toString(36).slice(2, 8);
   return `${folder}/${sanitizedPrefix}-${Date.now()}-${randomSuffix}.${safeExt}`;
 }
@@ -80,7 +80,7 @@ export async function uploadMediaToStorage(params: {
   fileNamePrefix?: string;
   bucket?: string;
 }): Promise<{ path: string; publicUrl: string; provider: 'supabase' | 'local' }> {
-  const { file, folder, fileNamePrefix = 'afsahuna', bucket = DEFAULT_BUCKET } = params;
+  const { file, folder, fileNamePrefix = 'afshahuna', bucket = DEFAULT_BUCKET } = params;
   validateStorageFile(file, folder);
 
   const objectPath = buildSafeObjectPath(file, folder, fileNamePrefix);
