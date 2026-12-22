@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { ProgramEditorForm } from '@/components/admin/ProgramEditorForm';
+import { adminPath } from '@/lib/auth/admin-path';
 import { ALL_INTERNAL_ROLES } from '@/lib/auth/rbac';
 import { requireRole } from '@/lib/auth/server';
 import { getProgramFormCategories } from '@/lib/data/programs';
@@ -10,7 +11,7 @@ export default async function NewProgramPage() {
   try {
     await requireRole(ALL_INTERNAL_ROLES);
   } catch {
-    redirect('/admin/akses-ditolak?from=/admin/program/baru');
+    redirect(adminPath('/akses-ditolak?from=/admin/program/baru'));
   }
 
   const categories = await getProgramFormCategories();

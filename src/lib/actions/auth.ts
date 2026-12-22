@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { db } from '@/db';
 import { users } from '@/db/schema';
+import { ADMIN_BASE_PATH, adminPath } from '@/lib/auth/admin-path';
 import { clearSessionCookie, setSessionCookie } from '@/lib/auth/server';
 
 const loginSchema = z.object({
@@ -43,8 +44,18 @@ function clearFailedAttempts(key: string): void {
 }
 
 function getSafeAdminRedirect(next?: string): string {
-  if (!next || !next.startsWith('/admin') || next.startsWith('//') || next.startsWith('/admin/login')) {
-    return '/admin';
+  const loginPath = adminPath('/login');
+  if (
+    !next ||
+    (!next.startsWith(ADMIN_BASE_PATH) && !next.startsWith('/admin')) ||
+    next.startsWith('//') ||
+    next.startsWith(loginPath) ||
+    next.startsWith('/admin/login')
+  ) {
+    return adminPath('/');
+  }
+  if (next === '/admin' || next.startsWith('/admin/')) {
+    return `${ADMIN_BASE_PATH}${next.slice('/admin'.length)}`;
   }
   return next;
 }
@@ -85,7 +96,7 @@ export async function loginAction(
     };
   }
 
-  let targetRedirect = '/admin';
+  let targetRedirect = adminPath('/');
   try {
     const [user] = await db
       .select({
@@ -139,5 +150,5 @@ export async function loginAction(
 
 export async function logoutAction(): Promise<void> {
   await clearSessionCookie();
-  redirect('/admin/login');
+  redirect(adminPath('/login'));
 }

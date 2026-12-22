@@ -17,6 +17,7 @@ import {
   saveArticleAction,
   type PublicationActionState,
 } from '@/lib/actions/publications';
+import { adminPath } from '@/lib/auth/admin-path';
 import type { AdminArticleDetail } from '@/lib/data/publications';
 
 interface PublicationEditorFormProps {
@@ -93,7 +94,7 @@ export function PublicationEditorForm({
     <form action={formAction} className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/admin/publikasi"
+          href={adminPath('/publikasi')}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4B5563] hover:text-[#14532D]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -524,7 +525,7 @@ export function PublicationEditorForm({
             <div className="flex items-center justify-between">
               <h2 className="font-heading text-base font-bold text-[#111827]">Tag Topik</h2>
               <Link
-                href="/admin/kategori-tag"
+                href={adminPath('/kategori-tag')}
                 className="text-xs font-semibold text-[#00A650] hover:underline"
               >
                 Kelola Tag

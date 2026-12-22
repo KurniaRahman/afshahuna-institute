@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import { LoginForm } from '@/components/admin/LoginForm';
+import { adminPath } from '@/lib/auth/admin-path';
 import { getCurrentSession } from '@/lib/auth/server';
 
 export const dynamic = 'force-dynamic';
@@ -14,7 +15,7 @@ interface AdminLoginPageProps {
 export default async function AdminLoginPage({ searchParams }: AdminLoginPageProps) {
   const session = await getCurrentSession();
   if (session) {
-    redirect('/admin');
+    redirect(adminPath('/'));
   }
 
   const { next } = await searchParams;

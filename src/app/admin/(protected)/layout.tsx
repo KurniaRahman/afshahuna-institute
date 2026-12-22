@@ -14,21 +14,22 @@ import {
   ExternalLink,
   FileCode2,
 } from 'lucide-react';
+import { adminPath } from '@/lib/auth/admin-path';
 import { requireAuth } from '@/lib/auth/server';
 import { canAccessAdminPath, ROLE_LABELS } from '@/lib/auth/rbac';
 import { logoutAction } from '@/lib/actions/auth';
 
 const ADMIN_NAV = [
-  { label: 'Dashboard Ringkasan', href: '/admin', icon: LayoutDashboard },
-  { label: 'Publikasi (Esai & Artikel)', href: '/admin/publikasi', icon: FileText },
-  { label: 'Program & Kelas', href: '/admin/program', icon: GraduationCap },
-  { label: 'Layanan Proofreading', href: '/admin/proofreading', icon: PenTool },
-  { label: 'Kategori & Tag', href: '/admin/kategori-tag', icon: Tags },
-  { label: 'Pendaftar / Leads', href: '/admin/pendaftar', icon: MessageSquare },
-  { label: 'Slot Banner Iklan', href: '/admin/iklan', icon: Megaphone, adminOnly: true },
-  { label: 'Halaman Statis', href: '/admin/halaman-statis', icon: FileCode2, adminOnly: true },
-  { label: 'Pengguna & RBAC', href: '/admin/pengguna', icon: Users, adminOnly: true },
-  { label: 'Pengaturan Situs', href: '/admin/pengaturan', icon: Settings, adminOnly: true },
+  { label: 'Dashboard Ringkasan', href: adminPath('/'), internalHref: '/admin', icon: LayoutDashboard },
+  { label: 'Publikasi (Esai & Artikel)', href: adminPath('/publikasi'), internalHref: '/admin/publikasi', icon: FileText },
+  { label: 'Program & Kelas', href: adminPath('/program'), internalHref: '/admin/program', icon: GraduationCap },
+  { label: 'Layanan Proofreading', href: adminPath('/proofreading'), internalHref: '/admin/proofreading', icon: PenTool },
+  { label: 'Kategori & Tag', href: adminPath('/kategori-tag'), internalHref: '/admin/kategori-tag', icon: Tags },
+  { label: 'Pendaftar / Leads', href: adminPath('/pendaftar'), internalHref: '/admin/pendaftar', icon: MessageSquare },
+  { label: 'Slot Banner Iklan', href: adminPath('/iklan'), internalHref: '/admin/iklan', icon: Megaphone, adminOnly: true },
+  { label: 'Halaman Statis', href: adminPath('/halaman-statis'), internalHref: '/admin/halaman-statis', icon: FileCode2, adminOnly: true },
+  { label: 'Pengguna & RBAC', href: adminPath('/pengguna'), internalHref: '/admin/pengguna', icon: Users, adminOnly: true },
+  { label: 'Pengaturan Situs', href: adminPath('/pengaturan'), internalHref: '/admin/pengaturan', icon: Settings, adminOnly: true },
 ];
 
 export default async function AdminProtectedLayout({
@@ -92,7 +93,7 @@ export default async function AdminProtectedLayout({
             <ul className="space-y-1">
               {ADMIN_NAV.map((item) => {
                 const Icon = item.icon;
-                const allowed = canAccessAdminPath(session.role, item.href);
+                const allowed = canAccessAdminPath(session.role, item.internalHref);
                 return (
                   <li key={item.href}>
                     <Link

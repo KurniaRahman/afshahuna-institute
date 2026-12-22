@@ -17,6 +17,7 @@ import {
   deleteProgramAction,
   updateProgramStatusAction,
 } from '@/lib/actions/programs';
+import { adminPath } from '@/lib/auth/admin-path';
 import type { AdminProgramListItem, RegistrationStatus } from '@/lib/data/programs';
 import { formatRupiah } from '@/lib/navigation';
 
@@ -76,7 +77,7 @@ export function ProgramsList({ programs }: ProgramsListProps) {
               Tambahkan kelas Bahasa Arab, Kajian Turats, Pendampingan Riset, atau Kelas Intensif baru.
             </p>
             <Link
-              href="/admin/program/baru"
+              href={adminPath('/program/baru')}
               className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#14532D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0f3f22]"
             >
               + Tambah Program Baru
@@ -102,7 +103,7 @@ export function ProgramsList({ programs }: ProgramsListProps) {
                       <td className="px-4 py-3.5">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <Link
-                            href={`/admin/program/${item.id}`}
+                            href={adminPath(`/program/${item.id}`)}
                             className="font-semibold text-[#111827] hover:text-[#14532D] hover:underline"
                           >
                             {item.title}
@@ -192,7 +193,7 @@ export function ProgramsList({ programs }: ProgramsListProps) {
                             <ExternalLink className="h-4 w-4" />
                           </Link>
                           <Link
-                            href={`/admin/program/${item.id}`}
+                            href={adminPath(`/program/${item.id}`)}
                             title="Sunting Program"
                             className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#14532D] hover:bg-[#D1FAE5]"
                           >

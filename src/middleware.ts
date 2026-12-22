@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/auth/session';
+import { ADMIN_BASE_PATH, adminPath, toInternalAdminPath } from '@/lib/auth/admin-path';
 import { ADMIN_ONLY_ROLES, canAccessAdminPath } from '@/lib/auth/rbac';
+import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/auth/session';
 
 function applyAdminSecurityHeaders(response: NextResponse): NextResponse {
   response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
@@ -13,19 +14,22 @@ function applyAdminSecurityHeaders(response: NextResponse): NextResponse {
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const isAdminPage = pathname === '/admin' || pathname.startsWith('/admin/');
+  // Hide default /admin routes completely from public guessing (return 404)
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return NextResponse.rewrite(new URL('/_not-found', request.url), { status: 404 });
+  }
+
+  const isSecretAdminPath =
+    pathname === ADMIN_BASE_PATH || pathname.startsWith(`${ADMIN_BASE_PATH}/`);
   const isAdminApi = pathname.startsWith('/api/admin/');
 
-  if (!isAdminPage && !isAdminApi) {
+  if (!isSecretAdminPath && !isAdminApi) {
     return NextResponse.next();
   }
 
   // Defense against spoofed internal Next.js middleware bypass headers
   if (request.headers.has('x-middleware-subrequest')) {
-    return NextResponse.json(
-      { error: 'Permintaan tidak diizinkan.' },
-      { status: 403 }
-    );
+    return NextResponse.json({ error: 'Permintaan tidak diizinkan.' }, { status: 403 });
   }
 
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
@@ -38,7 +42,6 @@ export async function middleware(request: NextRequest) {
         NextResponse.json({ error: 'Autentikasi diperlukan.' }, { status: 401 })
       );
     }
-    // Admin-only API endpoints if added under /api/admin/settings or /api/admin/ads
     if (
       (pathname.startsWith('/api/admin/settings') ||
         pathname.startsWith('/api/admin/ads') ||
@@ -52,36 +55,47 @@ export async function middleware(request: NextRequest) {
     return applyAdminSecurityHeaders(NextResponse.next());
   }
 
-  // Login page: redirect to /admin if already authenticated
-  if (pathname === '/admin/login') {
+  const internalPath = toInternalAdminPath(pathname);
+
+  // Login page: redirect to secret admin dashboard if already authenticated
+  if (internalPath === '/admin/login') {
     if (session) {
-      return applyAdminSecurityHeaders(NextResponse.redirect(new URL('/admin', request.url)));
+      return applyAdminSecurityHeaders(
+        NextResponse.redirect(new URL(adminPath('/'), request.url))
+      );
     }
-    return applyAdminSecurityHeaders(NextResponse.next());
+    const rewriteUrl = request.nextUrl.clone();
+    rewriteUrl.pathname = internalPath;
+    return applyAdminSecurityHeaders(NextResponse.rewrite(rewriteUrl));
   }
 
-  // Require valid session for all other /admin/* routes
+  // Require valid session for all other CMS routes
   if (!session) {
-    const loginUrl = new URL('/admin/login', request.url);
+    const loginUrl = new URL(adminPath('/login'), request.url);
     loginUrl.searchParams.set('next', pathname);
     return applyAdminSecurityHeaders(NextResponse.redirect(loginUrl));
   }
 
   // Access-denied page is viewable by any authenticated internal user
-  if (pathname === '/admin/akses-ditolak') {
-    return applyAdminSecurityHeaders(NextResponse.next());
+  if (internalPath === '/admin/akses-ditolak') {
+    const rewriteUrl = request.nextUrl.clone();
+    rewriteUrl.pathname = internalPath;
+    return applyAdminSecurityHeaders(NextResponse.rewrite(rewriteUrl));
   }
 
-  // Enforce RBAC matrix
-  if (!canAccessAdminPath(session.role, pathname)) {
-    const deniedUrl = new URL('/admin/akses-ditolak', request.url);
+  // Enforce RBAC matrix against internal path
+  if (!canAccessAdminPath(session.role, internalPath)) {
+    const deniedUrl = new URL(adminPath('/akses-ditolak'), request.url);
     deniedUrl.searchParams.set('from', pathname);
     return applyAdminSecurityHeaders(NextResponse.redirect(deniedUrl));
   }
 
-  return applyAdminSecurityHeaders(NextResponse.next());
+  // Internally rewrite secret URL -> /admin/* App Router route
+  const rewriteUrl = request.nextUrl.clone();
+  rewriteUrl.pathname = internalPath;
+  return applyAdminSecurityHeaders(NextResponse.rewrite(rewriteUrl));
 }
 
 export const config = {
-  matcher: ['/admin', '/admin/:path*', '/api/admin/:path*'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|uploads/|samples/).*)'],
 };

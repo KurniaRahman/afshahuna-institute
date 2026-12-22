@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { db } from '@/db';
 import { articles, articleTags, categories } from '@/db/schema';
+import { adminPath } from '@/lib/auth/admin-path';
 import { ALL_INTERNAL_ROLES } from '@/lib/auth/rbac';
 import { ForbiddenError, requireRole } from '@/lib/auth/server';
 import {
@@ -258,7 +259,7 @@ export async function saveArticleAction(
     return { error: 'Gagal menyimpan data publikasi ke database.' };
   }
 
-  redirect(`/admin/publikasi/${savedId}?saved=1`);
+  redirect(adminPath(`/publikasi/${savedId}?saved=1`));
 }
 
 export async function updateArticleStatusAction(

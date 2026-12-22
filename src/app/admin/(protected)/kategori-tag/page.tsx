@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { TaxonomyManager } from '@/components/admin/TaxonomyManager';
+import { adminPath } from '@/lib/auth/admin-path';
 import { ALL_INTERNAL_ROLES } from '@/lib/auth/rbac';
 import { requireRole } from '@/lib/auth/server';
 import { getTaxonomyData } from '@/lib/data/taxonomy';
@@ -10,7 +11,7 @@ export default async function AdminKategoriTagPage() {
   try {
     await requireRole(ALL_INTERNAL_ROLES);
   } catch {
-    redirect('/admin/akses-ditolak?from=/admin/kategori-tag');
+    redirect(adminPath('/akses-ditolak?from=/admin/kategori-tag'));
   }
 
   const { categories, tags } = await getTaxonomyData();

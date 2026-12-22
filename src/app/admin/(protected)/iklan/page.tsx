@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { AdSlotsManager } from '@/components/admin/AdSlotsManager';
+import { adminPath } from '@/lib/auth/admin-path';
 import { ADMIN_ONLY_ROLES } from '@/lib/auth/rbac';
 import { requireRole } from '@/lib/auth/server';
 import { getAdminAdSlots } from '@/lib/data/ads';
@@ -10,7 +11,7 @@ export default async function AdminIklanPage() {
   try {
     await requireRole(ADMIN_ONLY_ROLES);
   } catch {
-    redirect('/admin/akses-ditolak?from=/admin/iklan');
+    redirect(adminPath('/akses-ditolak?from=/admin/iklan'));
   }
 
   const slots = await getAdminAdSlots();

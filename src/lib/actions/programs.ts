@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { db } from '@/db';
 import { categories, programs, siteSettings } from '@/db/schema';
+import { adminPath } from '@/lib/auth/admin-path';
 import { ALL_INTERNAL_ROLES } from '@/lib/auth/rbac';
 import { ForbiddenError, requireRole } from '@/lib/auth/server';
 import { sanitizeArticleHtml, slugifyText } from '@/lib/sanitize';
@@ -197,7 +198,7 @@ export async function saveProgramAction(
     return { error: 'Gagal menyimpan data program ke database.' };
   }
 
-  redirect(`/admin/program/${savedId}?saved=1`);
+  redirect(adminPath(`/program/${savedId}?saved=1`));
 }
 
 export async function updateProgramStatusAction(

@@ -10,6 +10,7 @@ import {
   verifySessionToken,
   type SessionPayload,
 } from './session';
+import { adminPath } from './admin-path';
 import { hasRole, type UserRole } from './rbac';
 
 export class ForbiddenError extends Error {
@@ -81,7 +82,7 @@ export async function clearSessionCookie(): Promise<void> {
 export async function requireAuth(): Promise<SessionPayload> {
   const session = await getCurrentSession();
   if (!session) {
-    redirect('/admin/login');
+    redirect(adminPath('/login'));
   }
   return session;
 }

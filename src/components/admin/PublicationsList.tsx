@@ -17,6 +17,7 @@ import {
   deleteArticleAction,
   updateArticleStatusAction,
 } from '@/lib/actions/publications';
+import { adminPath } from '@/lib/auth/admin-path';
 import type { AdminArticleListItem, PublishStatus } from '@/lib/data/publications';
 
 interface PublicationsListProps {
@@ -75,7 +76,7 @@ export function PublicationsList({ articles }: PublicationsListProps) {
               Mulai buat Esai, Berita Keilmuan, atau Kajian Naskah pertama Anda.
             </p>
             <Link
-              href="/admin/publikasi/baru"
+              href={adminPath('/publikasi/baru')}
               className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#14532D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0f3f22]"
             >
               + Tulis Naskah Baru
@@ -101,7 +102,7 @@ export function PublicationsList({ articles }: PublicationsListProps) {
                       <td className="px-4 py-3.5">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <Link
-                            href={`/admin/publikasi/${item.id}`}
+                            href={adminPath(`/publikasi/${item.id}`)}
                             className="font-semibold text-[#111827] hover:text-[#14532D] hover:underline"
                           >
                             {item.title}
@@ -182,7 +183,7 @@ export function PublicationsList({ articles }: PublicationsListProps) {
                             </Link>
                           )}
                           <Link
-                            href={`/admin/publikasi/${item.id}`}
+                            href={adminPath(`/publikasi/${item.id}`)}
                             title="Sunting Naskah"
                             className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#14532D] hover:bg-[#D1FAE5]"
                           >

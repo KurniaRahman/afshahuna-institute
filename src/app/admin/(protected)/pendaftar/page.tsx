@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Download, Search } from 'lucide-react';
 import { InquiriesManager } from '@/components/admin/InquiriesManager';
+import { adminPath } from '@/lib/auth/admin-path';
 import { ALL_INTERNAL_ROLES } from '@/lib/auth/rbac';
 import { requireRole } from '@/lib/auth/server';
 import {
@@ -20,7 +21,7 @@ export default async function AdminPendaftarPage({ searchParams }: AdminPendafta
   try {
     await requireRole(ALL_INTERNAL_ROLES);
   } catch {
-    redirect('/admin/akses-ditolak?from=/admin/pendaftar');
+    redirect(adminPath('/akses-ditolak?from=/admin/pendaftar'));
   }
 
   const params = await searchParams;
@@ -115,7 +116,7 @@ export default async function AdminPendaftarPage({ searchParams }: AdminPendafta
 
         {(type || status || q) && (
           <Link
-            href="/admin/pendaftar"
+            href={adminPath('/pendaftar')}
             className="rounded-lg border border-[#E5E7EB] px-3 py-2 text-sm font-medium text-[#4B5563] hover:bg-[#F4F7F5]"
           >
             Reset

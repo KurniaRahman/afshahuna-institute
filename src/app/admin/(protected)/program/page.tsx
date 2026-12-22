@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Plus, Search } from 'lucide-react';
 import { ProgramsList } from '@/components/admin/ProgramsList';
+import { adminPath } from '@/lib/auth/admin-path';
 import { ALL_INTERNAL_ROLES } from '@/lib/auth/rbac';
 import { requireRole } from '@/lib/auth/server';
 import {
@@ -20,7 +21,7 @@ export default async function AdminProgramPage({ searchParams }: AdminProgramPag
   try {
     await requireRole(ALL_INTERNAL_ROLES);
   } catch {
-    redirect('/admin/akses-ditolak?from=/admin/program');
+    redirect(adminPath('/akses-ditolak?from=/admin/program'));
   }
 
   const params = await searchParams;
@@ -49,7 +50,7 @@ export default async function AdminProgramPage({ searchParams }: AdminProgramPag
         </div>
 
         <Link
-          href="/admin/program/baru"
+          href={adminPath('/program/baru')}
           className="inline-flex items-center gap-2 rounded-lg bg-[#14532D] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0f3f22]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
@@ -105,7 +106,7 @@ export default async function AdminProgramPage({ searchParams }: AdminProgramPag
 
         {(groupType || deliveryMode || q) && (
           <Link
-            href="/admin/program"
+            href={adminPath('/program')}
             className="rounded-lg border border-[#E5E7EB] px-3 py-2 text-sm font-medium text-[#4B5563] hover:bg-[#F4F7F5]"
           >
             Reset

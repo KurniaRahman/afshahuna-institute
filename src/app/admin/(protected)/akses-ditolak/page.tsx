@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowLeft, ShieldAlert } from 'lucide-react';
+import { adminPath } from '@/lib/auth/admin-path';
 import { getCurrentSession } from '@/lib/auth/server';
 import { getAdminRouteRule, ROLE_LABELS } from '@/lib/auth/rbac';
 
@@ -52,7 +53,7 @@ export default async function AccessDeniedPage({ searchParams }: AccessDeniedPag
         </div>
 
         <Link
-          href="/admin"
+          href={adminPath('/')}
           className="mt-2 inline-flex items-center gap-2 rounded-lg bg-[#14532D] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0f3f22]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />

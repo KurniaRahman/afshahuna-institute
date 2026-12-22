@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { SiteSettingsForm } from '@/components/admin/SiteSettingsForm';
+import { adminPath } from '@/lib/auth/admin-path';
 import { ADMIN_ONLY_ROLES } from '@/lib/auth/rbac';
 import { requireRole } from '@/lib/auth/server';
 import { getSiteSettings } from '@/lib/data/site';
@@ -10,7 +11,7 @@ export default async function AdminPengaturanPage() {
   try {
     await requireRole(ADMIN_ONLY_ROLES);
   } catch {
-    redirect('/admin/akses-ditolak?from=/admin/pengaturan');
+    redirect(adminPath('/akses-ditolak?from=/admin/pengaturan'));
   }
 
   const { general, announcement } = await getSiteSettings();

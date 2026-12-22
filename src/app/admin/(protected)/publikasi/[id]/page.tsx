@@ -1,5 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import { PublicationEditorForm } from '@/components/admin/PublicationEditorForm';
+import { adminPath } from '@/lib/auth/admin-path';
 import { ALL_INTERNAL_ROLES } from '@/lib/auth/rbac';
 import { requireRole } from '@/lib/auth/server';
 import {
@@ -22,7 +23,7 @@ export default async function EditPublicationPage({
   try {
     session = await requireRole(ALL_INTERNAL_ROLES);
   } catch {
-    redirect('/admin/akses-ditolak?from=/admin/publikasi');
+    redirect(adminPath('/akses-ditolak?from=/admin/publikasi'));
   }
 
   const [{ id }, query, options, article] = await Promise.all([

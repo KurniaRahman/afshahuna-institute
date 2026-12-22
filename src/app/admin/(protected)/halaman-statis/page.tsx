@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { StaticPagesForm } from '@/components/admin/StaticPagesForm';
+import { adminPath } from '@/lib/auth/admin-path';
 import { ADMIN_ONLY_ROLES } from '@/lib/auth/rbac';
 import { requireRole } from '@/lib/auth/server';
 import { getStaticPagesData } from '@/lib/data/static-pages';
@@ -10,7 +11,7 @@ export default async function AdminHalamanStatisPage() {
   try {
     await requireRole(ADMIN_ONLY_ROLES);
   } catch {
-    redirect('/admin/akses-ditolak?from=/admin/halaman-statis');
+    redirect(adminPath('/akses-ditolak?from=/admin/halaman-statis'));
   }
 
   const { about, contact, help } = await getStaticPagesData();

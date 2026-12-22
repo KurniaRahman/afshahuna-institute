@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { PublicationEditorForm } from '@/components/admin/PublicationEditorForm';
+import { adminPath } from '@/lib/auth/admin-path';
 import { ALL_INTERNAL_ROLES } from '@/lib/auth/rbac';
 import { requireRole } from '@/lib/auth/server';
 import { getPublicationFormOptions } from '@/lib/data/publications';
@@ -11,7 +12,7 @@ export default async function NewPublicationPage() {
   try {
     session = await requireRole(ALL_INTERNAL_ROLES);
   } catch {
-    redirect('/admin/akses-ditolak?from=/admin/publikasi/baru');
+    redirect(adminPath('/akses-ditolak?from=/admin/publikasi/baru'));
   }
 
   const options = await getPublicationFormOptions();

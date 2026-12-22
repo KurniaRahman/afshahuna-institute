@@ -2,6 +2,7 @@ import { desc } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 import { db } from '@/db';
 import { users } from '@/db/schema';
+import { adminPath } from '@/lib/auth/admin-path';
 import { ADMIN_ONLY_ROLES } from '@/lib/auth/rbac';
 import { requireRole } from '@/lib/auth/server';
 import { UsersManager, type ManagedUserRow } from '@/components/admin/UsersManager';
@@ -13,7 +14,7 @@ export default async function AdminUsersPage() {
   try {
     session = await requireRole(ADMIN_ONLY_ROLES);
   } catch {
-    redirect('/admin/akses-ditolak?from=/admin/pengguna');
+    redirect(adminPath('/akses-ditolak?from=/admin/pengguna'));
   }
 
   let rows: ManagedUserRow[] = [];

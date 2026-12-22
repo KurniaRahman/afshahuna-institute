@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { RichTextEditor } from '@/components/admin/RichTextEditor';
 import { saveProgramAction, type ProgramActionState } from '@/lib/actions/programs';
+import { adminPath } from '@/lib/auth/admin-path';
 import type { AdminProgramDetail, DeliveryMode, ProgramGroup } from '@/lib/data/programs';
 import type { CategoryItem } from '@/lib/data/taxonomy';
 
@@ -78,7 +79,7 @@ export function ProgramEditorForm({
     <form action={formAction} className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/admin/program"
+          href={adminPath('/program')}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#4B5563] hover:text-[#14532D]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />

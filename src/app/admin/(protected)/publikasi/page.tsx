@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Plus, Search } from 'lucide-react';
 import { PublicationsList } from '@/components/admin/PublicationsList';
+import { adminPath } from '@/lib/auth/admin-path';
 import { ALL_INTERNAL_ROLES } from '@/lib/auth/rbac';
 import { requireRole } from '@/lib/auth/server';
 import {
@@ -20,7 +21,7 @@ export default async function AdminPublikasiPage({ searchParams }: AdminPublikas
   try {
     await requireRole(ALL_INTERNAL_ROLES);
   } catch {
-    redirect('/admin/akses-ditolak?from=/admin/publikasi');
+    redirect(adminPath('/akses-ditolak?from=/admin/publikasi'));
   }
 
   const params = await searchParams;
@@ -49,7 +50,7 @@ export default async function AdminPublikasiPage({ searchParams }: AdminPublikas
         </div>
 
         <Link
-          href="/admin/publikasi/baru"
+          href={adminPath('/publikasi/baru')}
           className="inline-flex items-center gap-2 rounded-lg bg-[#14532D] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0f3f22]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
@@ -106,7 +107,7 @@ export default async function AdminPublikasiPage({ searchParams }: AdminPublikas
 
         {(type || status || q) && (
           <Link
-            href="/admin/publikasi"
+            href={adminPath('/publikasi')}
             className="rounded-lg border border-[#E5E7EB] px-3 py-2 text-sm font-medium text-[#4B5563] hover:bg-[#F4F7F5]"
           >
             Reset

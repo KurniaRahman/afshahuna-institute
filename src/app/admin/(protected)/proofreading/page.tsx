@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { ProofreadingSettingsForm } from '@/components/admin/ProofreadingSettingsForm';
+import { adminPath } from '@/lib/auth/admin-path';
 import { ALL_INTERNAL_ROLES } from '@/lib/auth/rbac';
 import { requireRole } from '@/lib/auth/server';
 import { getProofreadingSettings } from '@/lib/data/programs';
@@ -10,7 +11,7 @@ export default async function AdminProofreadingPage() {
   try {
     await requireRole(ALL_INTERNAL_ROLES);
   } catch {
-    redirect('/admin/akses-ditolak?from=/admin/proofreading');
+    redirect(adminPath('/akses-ditolak?from=/admin/proofreading'));
   }
 
   const settings = await getProofreadingSettings();
