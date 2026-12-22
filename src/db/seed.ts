@@ -438,6 +438,131 @@ async function seedSamplePublications() {
   }
 }
 
+async function seedSamplePrograms() {
+  const [catBahasaArab, catTurats, catTa, catKualitatif] = await Promise.all([
+    db
+      .select({ id: schema.categories.id })
+      .from(schema.categories)
+      .where(eq(schema.categories.slug, 'bahasa-arab'))
+      .limit(1),
+    db
+      .select({ id: schema.categories.id })
+      .from(schema.categories)
+      .where(eq(schema.categories.slug, 'kajian-turats'))
+      .limit(1),
+    db
+      .select({ id: schema.categories.id })
+      .from(schema.categories)
+      .where(eq(schema.categories.slug, 'pendampingan-tugas-akhir'))
+      .limit(1),
+    db
+      .select({ id: schema.categories.id })
+      .from(schema.categories)
+      .where(eq(schema.categories.slug, 'penelitian-kualitatif'))
+      .limit(1),
+  ]);
+
+  if (!catBahasaArab[0] || !catTurats[0] || !catTa[0] || !catKualitatif[0]) {
+    return;
+  }
+
+  const samplePrograms = [
+    {
+      groupType: 'katalog_kelas' as const,
+      categoryId: catBahasaArab[0].id,
+      title: 'Bahasa Arab Dasar & Nahwu Shorof Terapan untuk Pembaca Turats',
+      slug: 'bahasa-arab-dasar-turats',
+      summary:
+        'Kelas intensif membangun fondasi qawaid dan analisis struktur kalimat teks Arab klasik secara praktis.',
+      description:
+        '<p>Program ini dirancang bagi mahasiswa dan masyarakat umum yang ingin memahami struktur bahasa Arab fungsional secara cepat untuk membaca kitab turats dan literatur akademik berbahasa Arab.</p><p>Peserta dibimbing langsung menganalisis pola kalimat (<em>tarkib</em>), bentuk kata (<em>tashrif</em>), serta latihan membaca teks gundul secara bertahap.</p>',
+      syllabus:
+        'Pertemuan 1: Pembagian Kata (Ism, Fi’il, Harf) & Pola Dasar Kalimat\nPertemuan 2: Jumlah Ismiyyah, Mubtada-Khabar & Penerapannya\nPertemuan 3: Jumlah Fi’liyyah, Fa’il, Maf’ul bih & Perubahan I’rab\nPertemuan 4: Tashrif Istilahi-Lughawi & Praktik Baca Teks Klasik',
+      instructorName: 'Ust. Ahmad Fauzi, M.A.',
+      instructorTitle: 'Dosen Bahasa Arab & Peneliti Turats',
+      deliveryMode: 'online' as const,
+      offlineLocation: null,
+      scheduleInfo: 'Setiap Sabtu, 09.00–11.00 WIB (8 Pertemuan)',
+      price: 300000,
+      discountPrice: 150000,
+      badgeLabel: 'Promo',
+      registrationStatus: 'open' as const,
+      isFeatured: true,
+    },
+    {
+      groupType: 'katalog_kelas' as const,
+      categoryId: catTurats[0].id,
+      title: 'Bedah Kitab Klasik & Metodologi Filologi Manuskrip Turats',
+      slug: 'bedah-kitab-klasik-filologi-turats',
+      summary:
+        'Kajian tatap muka membaca langsung naskah kitab klasik serta membedah metode kritik teks dan kodikologi.',
+      description:
+        '<p>Kelas tatap muka terbatas untuk membedah langsung naskah klasik dengan pendekatan kebahasaan dan filologi modern.</p><p>Peserta akan mempraktikkan kolasi salinan naskah, pembacaan catatan pinggir (<em>hamisy</em>), dan analisis sanad keilmuan.</p>',
+      syllabus:
+        'Pertemuan 1: Pengantar Kodikologi & Karakteristik Naskah Klasik\nPertemuan 2: Teknik Transkripsi & Transliterasi Arab-Latin\nPertemuan 3: Kolasi Varian Naskah & Penyusunan Aparatus Kritikus\nPertemuan 4: Presentasi Hasil Bedah Manuskrip',
+      instructorName: 'Dr. Sulaiman Hakim',
+      instructorTitle: 'Filolog & Pengkaji Manuskrip Islam',
+      deliveryMode: 'offline' as const,
+      offlineLocation: 'Sekretariat Afshahuna Institute, Yogyakarta',
+      scheduleInfo: 'Setiap Ahad, 13.00–15.00 WIB',
+      price: 250000,
+      discountPrice: null,
+      badgeLabel: 'Kuota Terbatas',
+      registrationStatus: 'limited' as const,
+      isFeatured: true,
+    },
+    {
+      groupType: 'katalog_kelas' as const,
+      categoryId: catTa[0].id,
+      title: 'Pendampingan Tugas Akhir: Skripsi & Tesis Studi Islam dan Bahasa',
+      slug: 'pendampingan-skripsi-tesis-studi-islam',
+      summary:
+        'Bimbingan intensif perumusan masalah, telaah pustaka berbahasa Arab/Indonesia, hingga kesiapan ujian sidang.',
+      description:
+        '<p>Program pendampingan terstruktur untuk mahasiswa S1 dan S2 yang sedang menyusun skripsi maupun tesis di bidang Studi Islam, Tafsir-Hadis, dan Pendidikan/Sastra Arab.</p>',
+      syllabus:
+        'Sesi 1: Penajaman Masalah, Rumusan Riset & Kebaruan Penelitian\nSesi 2: Pemetaan Literatur Primer Arab & Jurnal Bereputasi\nSesi 3: Penyusunan Metodologi & Kerangka Analisis\nSesi 4: Simulasi Ujian Proposal / Sidang Munaqasyah',
+      instructorName: 'Nadia Rahmawati, M.Hum.',
+      instructorTitle: 'Pembimbing Riset Akademik Afshahuna',
+      deliveryMode: 'hybrid' as const,
+      offlineLocation: 'Yogyakarta & Zoom Meeting',
+      scheduleInfo: 'Selasa & Kamis, 15.30–17.30 WIB',
+      price: 450000,
+      discountPrice: 350000,
+      badgeLabel: 'Best Seller',
+      registrationStatus: 'open' as const,
+      isFeatured: true,
+    },
+    {
+      groupType: 'kelas_intensif' as const,
+      categoryId: catKualitatif[0].id,
+      title: 'Kelas Intensif Penelitian Kualitatif & Penulisan Artikel Jurnal',
+      slug: 'kelas-intensif-penelitian-kualitatif-jurnal',
+      summary:
+        'Pelatihan intensif desain riset kualitatif, pengumpulan data lapangan/kepustakaan, hingga strategi submit jurnal SINTA.',
+      description:
+        '<p>Kelas intensif berorientasi luaran naskah artikel ilmiah siap kirim ke jurnal terakreditasi nasional maupun internasional.</p>',
+      syllabus:
+        'Modul 1: Paradigma Riset Kualitatif & Library Research\nModul 2: Pengkodean Data & Analisis Tematik\nModul 3: Struktur Penulisan Artikel IMRAD & Sitasi Zotero\nModul 4: Klinik Revisi Naskah & Etika Publikasi',
+      instructorName: 'Dr. Sulaiman Hakim',
+      instructorTitle: 'Reviewer Jurnal & Peneliti Senior',
+      deliveryMode: 'online' as const,
+      offlineLocation: null,
+      scheduleInfo: 'Akhir Pekan (Sabtu–Ahad), 19.30–21.30 WIB',
+      price: 350000,
+      discountPrice: 275000,
+      badgeLabel: 'Batch Baru',
+      registrationStatus: 'open' as const,
+      isFeatured: false,
+    },
+  ];
+
+  await db
+    .insert(schema.programs)
+    .values(samplePrograms)
+    .onConflictDoNothing({ target: schema.programs.slug });
+}
+
 async function main() {
   console.log('Running Afshahuna Institute idempotent database seed...');
   await seedUsers();
@@ -445,6 +570,7 @@ async function main() {
   await seedTags();
   await seedSiteSettings();
   await seedSamplePublications();
+  await seedSamplePrograms();
   console.log('Database seed completed successfully.');
 }
 
