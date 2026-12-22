@@ -107,3 +107,16 @@ h1, h2, h3, h4, h5, h6 {
   max-width: 100%;
   height: auto;
 }
+
+.tiptap-editor-content p.is-editor-empty:first-child::before {
+  color: #9ca3af;
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.tiptap-editor-content .ProseMirror-selectednode {
+  outline: 2px solid #00a650;
+  border-radius: 0.5rem;
+}
