@@ -289,12 +289,162 @@ async function seedSiteSettings() {
     .onConflictDoNothing({ target: schema.siteSettings.key });
 }
 
+async function seedSamplePublications() {
+  const [redaktur] = await db
+    .select({ id: schema.users.id })
+    .from(schema.users)
+    .where(eq(schema.users.email, 'redaksi@afsahunainstitute.id'))
+    .limit(1);
+
+  const [catKajian, catBahasa, catBerita] = await Promise.all([
+    db
+      .select({ id: schema.categories.id })
+      .from(schema.categories)
+      .where(eq(schema.categories.slug, 'kajian-naskah'))
+      .limit(1),
+    db
+      .select({ id: schema.categories.id })
+      .from(schema.categories)
+      .where(eq(schema.categories.slug, 'studi-bahasa'))
+      .limit(1),
+    db
+      .select({ id: schema.categories.id })
+      .from(schema.categories)
+      .where(eq(schema.categories.slug, 'berita-keilmuan'))
+      .limit(1),
+  ]);
+
+  if (!redaktur || !catKajian[0] || !catBahasa[0] || !catBerita[0]) {
+    return;
+  }
+
+  const sampleArticles = [
+    {
+      type: 'artikel' as const,
+      title: 'Metodologi Filologi dalam Kajian Manuskrip Klasik Nusantara dan Timur Tengah',
+      slug: 'metodologi-filologi-manuskrip-klasik',
+      excerpt:
+        'Pendekatan kebahasaan, kritik teks, dan penelusuran sanad naskah menjadi kunci utama memahami autentisitas manuskrip turats lintas abad.',
+      content: `
+        <p>Kajian terhadap khazanah manuskrip klasik (<em>makhthuthat</em>) di Nusantara maupun Timur Tengah menuntut ketelitian filologis yang memadukan penguasaan kaidah bahasa Arab, sejarah penyalinan teks, serta pemahaman konteks keilmuan pengarangnya.</p>
+        <h2>1. Prinsip Dasar Kritik Teks (Tahqiq al-Nushush)</h2>
+        <p>Dalam tradisi keilmuan Islam klasik, proses penyuntingan naskah atau <em>tahqiq</em> bertujuan mengembalikan teks sedekat mungkin dengan maksud asli pengarang (<em>murad al-mu'allif</em>) melalui perbandingan lintas salinan (<em>nusakh</em>).</p>
+        <blockquote dir="rtl" class="arabic-text rounded-lg border-r-4 border-[#14532D] bg-[#F4F7F5] p-4 my-4">
+          إِنَّ قِرَاءَةَ الْمَخْطُوطَاتِ وَتَحْقِيقَهَا تَحْتَاجُ إِلَى مَعْرِفَةٍ دَقِيقَةٍ بِعُلُومِ اللُّغَةِ الْعَرَبِيَّةِ وَقَوَاعِدِ الرَّسْمِ وَمَنَاهِجِ النُّسَّاخِ.
+        </blockquote>
+        <p>Sebagaimana ditegaskan dalam kaidah filologi Arab, pembacaan dan penyuntingan manuskrip memerlukan penguasaan mendalam terhadap ilmu-ilmu bahasa Arab, tradisi penulisan (<em>rasm</em>), dan pola kerja para penyalin naskah.</p>
+        <h2>2. Langkah-Langkah Praktis Telaah Manuskrip</h2>
+        <ol>
+          <li><strong>Inventarisasi &amp; Kolasi Naskah:</strong> Menghimpun seluruh varian naskah dari berbagai katalog perpustakaan dan pesantren.</li>
+          <li><strong>Analisis Kodikologi:</strong> Memeriksa kertas, cap air (<em>watermark</em>), tinta, kolofon, dan catatan pinggir (<em>hamisy</em>).</li>
+          <li><strong>Rekonstruksi Stemma &amp; Aparatus Kritikus:</strong> Menyusun silsilah naskah dan mencatat perbedaan bacaan secara transparan pada catatan kaki.</li>
+        </ol>
+        <h3>3. Relevansi bagi Peneliti Kontemporer</h3>
+        <p>Melalui pendekatan kebahasaan yang terstruktur, peneliti skripsi, tesis, maupun artikel jurnal dapat menghindari anakronisme tafsir sekaligus menghadirkan edisi teks yang sahih dan dapat dipertanggungjawabkan secara akademik.</p>
+      `.trim(),
+      authorId: redaktur.id,
+      categoryId: catKajian[0].id,
+      abstract:
+        'Artikel kajian ini memaparkan kerangka metodologis filologi Arab dan kodikologi Nusantara dalam menelaah manuskrip klasik. Pembahasan mencakup tahap inventarisasi, kolasi varian teks, rekonstruksi stemma, hingga penyusunan aparatus kritikus untuk riset akademik.',
+      referencesText:
+        '1. Harun, Abd al-Salam Muhammad. Tahqiq al-Nushush wa Nasyruha. Kairo: Maktabah al-Khanji.\n2. Fathurahman, Oman. Filologi Indonesia: Teori dan Metode. Jakarta: Prenadamedia Group.\n3. Baroroh-Baried, Siti. Pengantar Teori Filologi. Yogyakarta: Fakultas Sastra UGM.',
+      pdfUrl: '/samples/kajian-filologi-naskah.pdf',
+      readingTimeMinutes: 8,
+      isHeadline: true,
+      isEditorsPick: true,
+      status: 'published' as const,
+      publishedAt: new Date('2026-12-04T08:00:00.000Z'),
+    },
+    {
+      type: 'esai' as const,
+      title: 'Nahwu Fungsional sebagai Pintu Masuk Membaca Kitab Kuning Secara Mandiri',
+      slug: 'nahwu-fungsional-pintu-masuk-kitab-kuning',
+      excerpt:
+        'Mengapa penguasaan struktur sintaksis Arab terapan jauh lebih efektif dibanding hafalan kaidah yang terpisah dari konteks teks.',
+      content: `
+        <p>Banyak pembelajar bahasa Arab pemula merasa terhenti ketika beralih dari buku kaidah menuju pembacaan kitab kuning atau artikel berbahasa Arab modern. Masalah utamanya kerap bukan pada kurangnya hafalan definisi, melainkan belum terlatihnya kepekaan terhadap struktur kalimat (<em>tarkib</em>).</p>
+        <h2>Menggeser Fokus dari Hafalan ke Fungsi Kalimat</h2>
+        <p>Dalam pendekatan nahwu fungsional, setiap kata dibaca berdasarkan posisinya sebagai subjek, predikat, atau pelengkap makna dalam paragraf utuh.</p>
+        <blockquote dir="rtl" class="arabic-text rounded-lg border-r-4 border-[#14532D] bg-[#F4F7F5] p-4 my-4">
+          الْإِعْرَابُ فَرْعُ الْمَعْنَى؛ فَمَنْ فَهِمَ الْمَعْنَى تَيَسَّرَ لَهُ ضَبْطُ الْإِعْرَابِ.
+        </blockquote>
+        <p>Prinsip klasik tersebut mengingatkan kita bahwa penentuan harakat akhir (<em>i'rab</em>) merupakan turunan dari pemahaman makna kalimat.</p>
+      `.trim(),
+      authorId: redaktur.id,
+      guestAuthorName: 'Ust. Ahmad Fauzi, M.A.',
+      guestAuthorAffiliation: 'Dosen Pendidikan Bahasa Arab & Peneliti Turats',
+      categoryId: catBahasa[0].id,
+      readingTimeMinutes: 5,
+      isHeadline: true,
+      isEditorsPick: true,
+      status: 'published' as const,
+      publishedAt: new Date('2026-12-03T09:00:00.000Z'),
+    },
+    {
+      type: 'artikel' as const,
+      title: 'Simposium Studi Al-Qur’an & Turats 2026: Menghubungkan Tradisi Pesantren dan Riset Modern',
+      slug: 'simposium-studi-alquran-turats-2026',
+      excerpt:
+        'Laporan kegiatan forum keilmuan Afsahuna Institute bersama para peneliti naskah dan akademisi studi Islam di Yogyakarta.',
+      content: `
+        <p>Afsahuna Institute menyelenggarakan Simposium Studi Al-Qur'an &amp; Turats 2026 sebagai ruang temu antara tradisi keilmuan pesantren dan metodologi riset perguruan tinggi kontemporer.</p>
+        <h2>Agenda Utama Forum Keilmuan</h2>
+        <ul>
+          <li>Bedah manuskrip tafsir Nusantara abad ke-19.</li>
+          <li>Lokakarya transliterasi Arab-Latin dan sitasi ilmiah.</li>
+          <li>Peluncuran program pendampingan riset mahasiswa S1 dan S2.</li>
+        </ul>
+      `.trim(),
+      authorId: redaktur.id,
+      categoryId: catBerita[0].id,
+      eventDate: '2026-12-02',
+      eventLocation: 'Sekretariat Afsahuna Institute, Yogyakarta',
+      readingTimeMinutes: 4,
+      isHeadline: true,
+      isEditorsPick: false,
+      status: 'published' as const,
+      publishedAt: new Date('2026-12-02T10:00:00.000Z'),
+    },
+  ];
+
+  await db
+    .insert(schema.articles)
+    .values(sampleArticles)
+    .onConflictDoNothing({ target: schema.articles.slug });
+
+  const [kajianArticle] = await db
+    .select({ id: schema.articles.id })
+    .from(schema.articles)
+    .where(eq(schema.articles.slug, 'metodologi-filologi-manuskrip-klasik'))
+    .limit(1);
+
+  const [tagFilologi, tagTurats, tagManuskrip] = await Promise.all([
+    db.select({ id: schema.tags.id }).from(schema.tags).where(eq(schema.tags.slug, 'filologi')).limit(1),
+    db.select({ id: schema.tags.id }).from(schema.tags).where(eq(schema.tags.slug, 'turats')).limit(1),
+    db
+      .select({ id: schema.tags.id })
+      .from(schema.tags)
+      .where(eq(schema.tags.slug, 'manuskrip-nusantara'))
+      .limit(1),
+  ]);
+
+  if (kajianArticle) {
+    const tagLinks = [tagFilologi[0], tagTurats[0], tagManuskrip[0]]
+      .filter((t): t is { id: string } => Boolean(t))
+      .map((t) => ({ articleId: kajianArticle.id, tagId: t.id }));
+    if (tagLinks.length > 0) {
+      await db.insert(schema.articleTags).values(tagLinks).onConflictDoNothing();
+    }
+  }
+}
+
 async function main() {
   console.log('Running Afsahuna Institute idempotent database seed...');
   await seedUsers();
   await seedCategories();
   await seedTags();
   await seedSiteSettings();
+  await seedSamplePublications();
   console.log('Database seed completed successfully.');
 }
 

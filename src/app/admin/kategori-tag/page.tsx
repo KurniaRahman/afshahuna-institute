@@ -1,25 +1,32 @@
 import { redirect } from 'next/navigation';
-import { ModulePlaceholder } from '@/components/admin/ModulePlaceholder';
+import { TaxonomyManager } from '@/components/admin/TaxonomyManager';
 import { ALL_INTERNAL_ROLES } from '@/lib/auth/rbac';
 import { requireRole } from '@/lib/auth/server';
+import { getTaxonomyData } from '@/lib/data/taxonomy';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminKategoriTagPage() {
-  let session;
   try {
-    session = await requireRole(ALL_INTERNAL_ROLES);
+    await requireRole(ALL_INTERNAL_ROLES);
   } catch {
     redirect('/admin/akses-ditolak?from=/admin/kategori-tag');
   }
 
+  const { categories, tags } = await getTaxonomyData();
+
   return (
-    <ModulePlaceholder
-      title="Manajemen Kategori & Tag"
-      ticket="AFSA-301"
-      description="Pengelolaan taksonomi bertingkat 3 level dan tag publikasi akan diimplementasikan pada Epic 3."
-      allowedRoles={ALL_INTERNAL_ROLES}
-      currentRole={session.role}
-    />
+    <div className="space-y-6">
+      <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm">
+        <h1 className="font-heading text-2xl font-bold text-[#111827]">
+          Manajemen Taksonomi (Kategori &amp; Tag)
+        </h1>
+        <p className="mt-1 text-sm text-[#4B5563]">
+          Kelola kategori bertingkat hingga 3 level untuk Publikasi, Katalog Kelas, dan Kelas Intensif serta tag topik artikel.
+        </p>
+      </div>
+
+      <TaxonomyManager categories={categories} tags={tags} />
+    </div>
   );
 }

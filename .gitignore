@@ -40,3 +40,4 @@ next-env.d.ts
 drizzle/meta/
 .vercel
 .engram/
+public/uploads/
