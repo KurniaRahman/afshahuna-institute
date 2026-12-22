@@ -26,8 +26,8 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Afsahuna Institute — Pusat Studi Naskah, Bahasa Arab & Riset Keilmuan',
-    template: '%s | Afsahuna Institute',
+    default: 'Afshahuna Institute — Pusat Studi Naskah, Bahasa Arab & Riset Keilmuan',
+    template: '%s | Afshahuna Institute',
   },
   description:
     'Portal publikasi kajian naskah, esai keilmuan, katalog kelas bahasa Arab & Islamic Studies (Online & Offline), serta layanan proofreading akademik.',

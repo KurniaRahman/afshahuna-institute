@@ -76,16 +76,16 @@ export interface AdminDashboardStats {
 }
 
 const DEFAULT_GENERAL_SETTINGS: GeneralSettings = {
-  siteName: 'Afsahuna Institute',
+  siteName: 'Afshahuna Institute',
   tagline: 'Pusat Studi Naskah, Bahasa Arab & Pendampingan Riset Keilmuan',
   whatsappNumber: '6281234567890',
-  editorialEmail: 'redaksi@afsahunainstitute.id',
+  editorialEmail: 'redaksi@afshahunainstitute.id',
   address: 'Yogyakarta, Indonesia',
   operationalHours: 'Senin–Sabtu, 08.30–16.30 WIB',
   socials: {
-    instagram: 'https://instagram.com/afsahunainstitute',
-    youtube: 'https://youtube.com/@afsahunainstitute',
-    facebook: 'https://facebook.com/afsahunainstitute',
+    instagram: 'https://instagram.com/afshahunainstitute',
+    youtube: 'https://youtube.com/@afshahunainstitute',
+    facebook: 'https://facebook.com/afshahunainstitute',
   },
 };
 
@@ -109,7 +109,7 @@ const FALLBACK_HEADLINES: PublicArticleSummary[] = [
     publishedAt: '2026-12-04T08:00:00.000Z',
     categoryName: 'Kajian Naskah',
     categorySlug: 'kajian-naskah',
-    authorName: 'Tim Redaksi Afsahuna',
+    authorName: 'Tim Redaksi Afshahuna',
   },
   {
     id: 'demo-headline-2',
@@ -131,13 +131,13 @@ const FALLBACK_HEADLINES: PublicArticleSummary[] = [
     title: 'Symposium Studi Al-Qur’an & Turats 2026: Menghubungkan Tradisi Pesantren dan Riset Kontemporer',
     slug: 'symposium-studi-alquran-turats-2026',
     excerpt:
-      'Laporan kegiatan forum keilmuan Afsahuna Institute bersama peneliti naskah dari berbagai perguruan tinggi Islam.',
+      'Laporan kegiatan forum keilmuan Afshahuna Institute bersama peneliti naskah dari berbagai perguruan tinggi Islam.',
     coverImageUrl: null,
     readingTimeMinutes: 5,
     publishedAt: '2026-12-02T10:00:00.000Z',
     categoryName: 'Berita Keilmuan',
     categorySlug: 'berita-keilmuan',
-    authorName: 'Redaktur Afsahuna',
+    authorName: 'Redaktur Afshahuna',
   },
 ];
 

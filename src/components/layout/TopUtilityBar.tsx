@@ -75,7 +75,7 @@ export function TopUtilityBar({ general, announcement }: TopUtilityBarProps) {
         <div className="flex flex-wrap items-center gap-3 text-white/90">
           <span className="inline-flex items-center gap-1.5">
             <Calendar className="h-3.5 w-3.5 text-[#D1FAE5]" aria-hidden="true" />
-            <span>{dateLabel || 'Portal Keilmuan Afsahuna'}</span>
+            <span>{dateLabel || 'Portal Keilmuan Afshahuna'}</span>
           </span>
           {timeLabel && (
             <span className="hidden items-center gap-1.5 sm:inline-flex">
@@ -92,7 +92,7 @@ export function TopUtilityBar({ general, announcement }: TopUtilityBarProps) {
                 href={general.socials.youtube}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="YouTube Afsahuna Institute"
+                aria-label="YouTube Afshahuna Institute"
                 className="rounded p-1 text-white/85 transition-colors hover:bg-white/10 hover:text-white"
               >
                 <Youtube className="h-3.5 w-3.5" />
@@ -103,7 +103,7 @@ export function TopUtilityBar({ general, announcement }: TopUtilityBarProps) {
                 href={general.socials.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Instagram Afsahuna Institute"
+                aria-label="Instagram Afshahuna Institute"
                 className="rounded p-1 text-white/85 transition-colors hover:bg-white/10 hover:text-white"
               >
                 <Instagram className="h-3.5 w-3.5" />
@@ -114,7 +114,7 @@ export function TopUtilityBar({ general, announcement }: TopUtilityBarProps) {
                 href={general.socials.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="Facebook Afsahuna Institute"
+                aria-label="Facebook Afshahuna Institute"
                 className="rounded p-1 text-white/85 transition-colors hover:bg-white/10 hover:text-white"
               >
                 <Facebook className="h-3.5 w-3.5" />

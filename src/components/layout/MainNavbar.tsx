@@ -27,7 +27,7 @@ export function MainNavbar() {
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <Image
             src="/logo_only.jpeg"
-            alt="Logo Afsahuna Institute"
+            alt="Logo Afshahuna Institute"
             width={40}
             height={40}
             className="h-10 w-10 rounded-lg border border-[#E5E7EB] object-cover"
@@ -35,7 +35,7 @@ export function MainNavbar() {
           />
           <div className="leading-tight">
             <span className="block font-heading text-base font-bold tracking-tight text-[#14532D] sm:text-lg">
-              Afsahuna Institute
+              Afshahuna Institute
             </span>
             <span className="hidden text-[11px] font-medium text-[#4B5563] sm:block">
               Studi Naskah &amp; Bahasa
@@ -44,7 +44,7 @@ export function MainNavbar() {
         </Link>
 
         {/* Desktop Navigation (9 Menu Utama + Multi-level Flyout) */}
-        <nav aria-label="Navigasi Utama" className="hidden items-center gap-1 lg:flex">
+        <nav aria-label="Navigasi Utama" className="hidden items-center gap-1 xl:flex">
           {MAIN_NAV_ITEMS.map((item) => {
             const active = isActivePath(item);
             const hasChildren = Boolean(item.children?.length);
@@ -113,15 +113,15 @@ export function MainNavbar() {
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-          className="inline-flex items-center justify-center rounded-lg border border-[#E5E7EB] p-2 text-[#111827] hover:bg-[#F4F7F5] lg:hidden"
+          className="inline-flex items-center justify-center rounded-lg border border-[#E5E7EB] p-2 text-[#111827] hover:bg-[#F4F7F5] xl:hidden"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {/* Mobile Drawer / Accordion (< 1024px) */}
+      {/* Mobile Drawer / Accordion (< 1280px) */}
       {mobileOpen && (
-        <div className="border-t border-[#E5E7EB] bg-[#FFFFFF] px-4 py-4 lg:hidden">
+        <div className="border-t border-[#E5E7EB] bg-[#FFFFFF] px-4 py-4 xl:hidden">
           <nav aria-label="Navigasi Mobile" className="flex flex-col gap-1">
             {MAIN_NAV_ITEMS.map((item) => {
               const active = isActivePath(item);

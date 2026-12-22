@@ -1,9 +1,19 @@
+import { redirect } from 'next/navigation';
 import { AlertCircle, CheckCircle2, Clock, FileEdit, GraduationCap, Inbox } from 'lucide-react';
+import { adminPath } from '@/lib/auth/admin-path';
+import { ALL_INTERNAL_ROLES } from '@/lib/auth/rbac';
+import { requireRole } from '@/lib/auth/server';
 import { getAdminDashboardStats } from '@/lib/data/site';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboardPage() {
+  try {
+    await requireRole(ALL_INTERNAL_ROLES);
+  } catch {
+    redirect(adminPath('/login'));
+  }
+
   const stats = await getAdminDashboardStats();
 
   const totalArticles =
@@ -18,7 +28,7 @@ export default async function AdminDashboardPage() {
           Dashboard Ringkasan CMS
         </h1>
         <p className="mt-1 text-sm text-[#4B5563]">
-          Pantau status naskah publikasi, program kelas aktif, dan pendaftaran masuk Afsahuna Institute.
+          Pantau status naskah publikasi, program kelas aktif, dan pendaftaran masuk Afshahuna Institute.
         </p>
 
         {!stats.isDatabaseConnected && (
