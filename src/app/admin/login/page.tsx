@@ -1,13 +1,22 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import { LoginForm } from '@/components/admin/LoginForm';
+import { getCurrentSession } from '@/lib/auth/server';
+
+export const dynamic = 'force-dynamic';
 
 interface AdminLoginPageProps {
   searchParams: Promise<{ next?: string }>;
 }
 
 export default async function AdminLoginPage({ searchParams }: AdminLoginPageProps) {
+  const session = await getCurrentSession();
+  if (session) {
+    redirect('/admin');
+  }
+
   const { next } = await searchParams;
 
   return (

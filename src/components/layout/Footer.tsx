@@ -136,8 +136,8 @@ export function Footer({ general }: FooterProps) {
             <Link href="/sitemap.xml" className="hover:text-white">
               Sitemap
             </Link>
-            <Link href="/admin" className="hover:text-white">
-              Portal Redaksi
+            <Link href="/kontak" className="hover:text-white">
+              Kontak
             </Link>
           </div>
         </div>

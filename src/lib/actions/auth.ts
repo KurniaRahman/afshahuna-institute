@@ -2,6 +2,7 @@
 
 import bcrypt from 'bcryptjs';
 import { eq } from 'drizzle-orm';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { db } from '@/db';
@@ -18,8 +19,31 @@ export interface LoginActionState {
   error?: string;
 }
 
+// Sliding-window in-memory rate limiter for failed login attempts
+const MAX_FAILED_ATTEMPTS = 5;
+const WINDOW_MS = 5 * 60 * 1000;
+const failedAttemptStore = new Map<string, number[]>();
+
+function isRateLimited(key: string): boolean {
+  const now = Date.now();
+  const timestamps = (failedAttemptStore.get(key) ?? []).filter((ts) => now - ts < WINDOW_MS);
+  failedAttemptStore.set(key, timestamps);
+  return timestamps.length >= MAX_FAILED_ATTEMPTS;
+}
+
+function recordFailedAttempt(key: string): void {
+  const now = Date.now();
+  const timestamps = (failedAttemptStore.get(key) ?? []).filter((ts) => now - ts < WINDOW_MS);
+  timestamps.push(now);
+  failedAttemptStore.set(key, timestamps);
+}
+
+function clearFailedAttempts(key: string): void {
+  failedAttemptStore.delete(key);
+}
+
 function getSafeAdminRedirect(next?: string): string {
-  if (!next || !next.startsWith('/admin') || next.startsWith('/admin/login')) {
+  if (!next || !next.startsWith('/admin') || next.startsWith('//') || next.startsWith('/admin/login')) {
     return '/admin';
   }
   return next;
@@ -48,6 +72,18 @@ export async function loginAction(
   }
 
   const email = parsed.data.email.toLowerCase();
+  const reqHeaders = await headers();
+  const ip =
+    reqHeaders.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    reqHeaders.get('x-real-ip') ||
+    'local';
+  const rateKey = `${ip}:${email}`;
+
+  if (isRateLimited(rateKey)) {
+    return {
+      error: 'Terlalu banyak percobaan login gagal. Silakan tunggu 5 menit sebelum mencoba lagi.',
+    };
+  }
 
   let targetRedirect = '/admin';
   try {
@@ -65,10 +101,12 @@ export async function loginAction(
       .limit(1);
 
     if (!user) {
+      recordFailedAttempt(rateKey);
       return { error: 'Email atau kata sandi tidak sesuai.' };
     }
 
     if (!user.isActive) {
+      recordFailedAttempt(rateKey);
       return {
         error: 'Akun Anda telah dinonaktifkan. Hubungi Super Admin atau Developer.',
       };
@@ -76,8 +114,11 @@ export async function loginAction(
 
     const isPasswordValid = await bcrypt.compare(parsed.data.password, user.passwordHash);
     if (!isPasswordValid) {
+      recordFailedAttempt(rateKey);
       return { error: 'Email atau kata sandi tidak sesuai.' };
     }
+
+    clearFailedAttempts(rateKey);
 
     await setSessionCookie({
       userId: user.id,

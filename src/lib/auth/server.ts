@@ -27,37 +27,37 @@ export async function getCurrentSession(): Promise<SessionPayload | null> {
   const payload = await verifySessionToken(token);
   if (!payload) return null;
 
-  // Verify user is still active in DB so soft-deleted accounts lose access immediately
-  if (db) {
-    try {
-      const [user] = await db
-        .select({
-          id: users.id,
-          name: users.name,
-          email: users.email,
-          role: users.role,
-          isActive: users.isActive,
-        })
-        .from(users)
-        .where(eq(users.id, payload.userId))
-        .limit(1);
-
-      if (!user || !user.isActive) {
-        return null;
-      }
-
-      return {
-        userId: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      };
-    } catch {
-      return payload;
-    }
+  // Fail closed when DB verification is available: deactivated or missing users lose access immediately
+  if (!db) {
+    return null;
   }
 
-  return payload;
+  try {
+    const [user] = await db
+      .select({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        role: users.role,
+        isActive: users.isActive,
+      })
+      .from(users)
+      .where(eq(users.id, payload.userId))
+      .limit(1);
+
+    if (!user || !user.isActive) {
+      return null;
+    }
+
+    return {
+      userId: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function setSessionCookie(payload: SessionPayload): Promise<void> {
@@ -87,7 +87,8 @@ export async function requireAuth(): Promise<SessionPayload> {
 }
 
 /**
- * Guard for Server Actions. Throws ForbiddenError if user lacks required role.
+ * Guard for Server Actions & protected Server Components.
+ * Throws ForbiddenError if unauthenticated or lacking required role.
  */
 export async function requireRole(allowedRoles: UserRole[]): Promise<SessionPayload> {
   const session = await getCurrentSession();

@@ -248,6 +248,18 @@ async function seedSiteSettings() {
         title: 'Tentang Afshahuna Institute',
         description:
           'Afshahuna Institute adalah lembaga pusat studi naskah dan bahasa yang berfokus pada pendalaman ilmu-ilmu keislaman melalui pendekatan kebahasaan, riset akademik, dan layanan pendampingan ilmiah.',
+        vision:
+          'Menjadi pusat rujukan kajian naskah klasik (turats), bahasa Arab, dan pendampingan riset keilmuan Islam yang kredibel serta berdampak bagi tradisi intelektual Nusantara.',
+        missions: [
+          'Menyelenggarakan kajian dan publikasi ilmiah seputar manuskrip klasik, filologi, dan studi bahasa Arab.',
+          'Menghadirkan program kelas bahasa dan metodologi riset yang terstruktur secara Online, Offline, maupun Hybrid.',
+          'Mendampingi mahasiswa dan peneliti dalam penyusunan tugas akhir, artikel jurnal, serta penyuntingan naskah akademik.',
+        ],
+        teamMembers: [
+          { name: 'Dr. Sulaiman Hakim', role: 'Direktur Riset & Kajian Filologi Turats' },
+          { name: 'Ust. Ahmad Fauzi, M.A.', role: 'Koordinator Program Bahasa Arab & Kitab Kuning' },
+          { name: 'Nadia Rahmawati, M.Hum.', role: 'Ketua Divisi Pendampingan Riset & Proofreading' },
+        ],
       },
     },
     {

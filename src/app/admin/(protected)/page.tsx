@@ -1,9 +1,18 @@
+import { redirect } from 'next/navigation';
 import { AlertCircle, CheckCircle2, Clock, FileEdit, GraduationCap, Inbox } from 'lucide-react';
+import { ALL_INTERNAL_ROLES } from '@/lib/auth/rbac';
+import { requireRole } from '@/lib/auth/server';
 import { getAdminDashboardStats } from '@/lib/data/site';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboardPage() {
+  try {
+    await requireRole(ALL_INTERNAL_ROLES);
+  } catch {
+    redirect('/admin/login');
+  }
+
   const stats = await getAdminDashboardStats();
 
   const totalArticles =

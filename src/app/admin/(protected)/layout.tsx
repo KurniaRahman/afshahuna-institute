@@ -14,7 +14,7 @@ import {
   ExternalLink,
   FileCode2,
 } from 'lucide-react';
-import { getCurrentSession } from '@/lib/auth/server';
+import { requireAuth } from '@/lib/auth/server';
 import { canAccessAdminPath, ROLE_LABELS } from '@/lib/auth/rbac';
 import { logoutAction } from '@/lib/actions/auth';
 
@@ -31,17 +31,12 @@ const ADMIN_NAV = [
   { label: 'Pengaturan Situs', href: '/admin/pengaturan', icon: Settings, adminOnly: true },
 ];
 
-export default async function AdminLayout({
+export default async function AdminProtectedLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await getCurrentSession();
-
-  // Login page (or unauthenticated before middleware redirect) renders without admin chrome
-  if (!session) {
-    return <>{children}</>;
-  }
+  const session = await requireAuth();
 
   return (
     <div className="min-h-screen bg-[#F4F7F5] text-[#111827]">
