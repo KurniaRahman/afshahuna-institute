@@ -174,6 +174,29 @@ export function SiteSettingsForm({ general, announcement }: SiteSettingsFormProp
             />
           </div>
         </div>
+
+        <div className="max-w-xs">
+          <label
+            htmlFor="heroCarouselDurationSeconds"
+            className="block text-xs font-semibold text-[#111827]"
+          >
+            Durasi Hero Carousel (Detik)
+          </label>
+          <input
+            id="heroCarouselDurationSeconds"
+            name="heroCarouselDurationSeconds"
+            type="number"
+            min={2}
+            max={30}
+            step={1}
+            required
+            defaultValue={general.heroCarouselDurationSeconds ?? 6}
+            className="mt-1 w-full rounded-lg border border-[#E5E7EB] px-3 py-2 text-sm text-[#111827]"
+          />
+          <p className="mt-1 text-[11px] text-[#4B5563]">
+            Jeda perpindahan otomatis slide headline di beranda (2–30 detik).
+          </p>
+        </div>
       </section>
 
       {/* Top Announcement Bar */}

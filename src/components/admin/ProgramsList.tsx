@@ -17,6 +17,7 @@ import {
   deleteProgramAction,
   updateProgramStatusAction,
 } from '@/lib/actions/programs';
+import { ModalKonfirmasi } from '@/components/ui/ModalKonfirmasi';
 import { adminPath } from '@/lib/auth/admin-path';
 import type { AdminProgramListItem, RegistrationStatus } from '@/lib/data/programs';
 import { formatRupiah } from '@/lib/navigation';
@@ -33,6 +34,7 @@ const STATUS_BADGE: Record<RegistrationStatus, string> = {
 
 export function ProgramsList({ programs }: ProgramsListProps) {
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [programAkanDihapus, setProgramAkanDihapus] = useState<AdminProgramListItem | null>(null);
   const [feedback, setFeedback] = useState<{ error?: string; message?: string } | null>(null);
 
   const handleStatusChange = async (id: string, nextStatus: RegistrationStatus) => {
@@ -43,13 +45,15 @@ export function ProgramsList({ programs }: ProgramsListProps) {
     setBusyId(null);
   };
 
-  const handleDelete = async (item: AdminProgramListItem) => {
-    if (!window.confirm(`Hapus permanen program "${item.title}"?`)) return;
-    setBusyId(item.id);
+  const handleKonfirmasiHapus = async () => {
+    if (!programAkanDihapus) return;
+    const target = programAkanDihapus;
+    setBusyId(target.id);
     setFeedback(null);
-    const res = await deleteProgramAction(item.id);
+    const res = await deleteProgramAction(target.id);
     setFeedback(res);
     setBusyId(null);
+    setProgramAkanDihapus(null);
   };
 
   return (
@@ -202,7 +206,7 @@ export function ProgramsList({ programs }: ProgramsListProps) {
                           <button
                             type="button"
                             disabled={isBusy}
-                            onClick={() => handleDelete(item)}
+                            onClick={() => setProgramAkanDihapus(item)}
                             title="Hapus Program"
                             className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#DC2626] hover:bg-[#DC2626]/10 disabled:opacity-50"
                           >
@@ -222,6 +226,17 @@ export function ProgramsList({ programs }: ProgramsListProps) {
           </div>
         )}
       </div>
+
+      <ModalKonfirmasi
+        terbuka={Boolean(programAkanDihapus)}
+        judul="Hapus Program"
+        deskripsi="Program kelas yang dihapus tidak dapat dikembalikan lagi. Lanjutkan penghapusan program ini?"
+        namaItem={programAkanDihapus?.title}
+        labelKonfirmasi="Hapus Permanen"
+        sedangMemproses={Boolean(programAkanDihapus && busyId === programAkanDihapus.id)}
+        onKonfirmasi={handleKonfirmasiHapus}
+        onTutup={() => setProgramAkanDihapus(null)}
+      />
     </div>
   );
 }

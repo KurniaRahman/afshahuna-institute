@@ -138,7 +138,8 @@ export async function getAdminArticleById(id: string): Promise<AdminArticleDetai
       status: row.status,
       tagIds: linkedTags.map((t) => t.tagId),
     };
-  } catch {
+  } catch (err) {
+    console.error('[publications] getAdminArticleById gagal:', err);
     return null;
   }
 }

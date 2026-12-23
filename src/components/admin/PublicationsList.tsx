@@ -17,6 +17,7 @@ import {
   deleteArticleAction,
   updateArticleStatusAction,
 } from '@/lib/actions/publications';
+import { ModalKonfirmasi } from '@/components/ui/ModalKonfirmasi';
 import { adminPath } from '@/lib/auth/admin-path';
 import type { AdminArticleListItem, PublishStatus } from '@/lib/data/publications';
 
@@ -32,6 +33,7 @@ const STATUS_BADGE: Record<PublishStatus, string> = {
 
 export function PublicationsList({ articles }: PublicationsListProps) {
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [itemAkanDihapus, setItemAkanDihapus] = useState<AdminArticleListItem | null>(null);
   const [feedback, setFeedback] = useState<{ error?: string; message?: string } | null>(null);
 
   const handleStatusChange = async (id: string, nextStatus: PublishStatus) => {
@@ -42,13 +44,15 @@ export function PublicationsList({ articles }: PublicationsListProps) {
     setBusyId(null);
   };
 
-  const handleDelete = async (item: AdminArticleListItem) => {
-    if (!window.confirm(`Hapus permanen publikasi "${item.title}"?`)) return;
-    setBusyId(item.id);
+  const handleKonfirmasiHapus = async () => {
+    if (!itemAkanDihapus) return;
+    const target = itemAkanDihapus;
+    setBusyId(target.id);
     setFeedback(null);
-    const res = await deleteArticleAction(item.id);
+    const res = await deleteArticleAction(target.id);
     setFeedback(res);
     setBusyId(null);
+    setItemAkanDihapus(null);
   };
 
   return (
@@ -192,7 +196,7 @@ export function PublicationsList({ articles }: PublicationsListProps) {
                           <button
                             type="button"
                             disabled={isBusy}
-                            onClick={() => handleDelete(item)}
+                            onClick={() => setItemAkanDihapus(item)}
                             title="Hapus Naskah"
                             className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#DC2626] hover:bg-[#DC2626]/10 disabled:opacity-50"
                           >
@@ -212,6 +216,17 @@ export function PublicationsList({ articles }: PublicationsListProps) {
           </div>
         )}
       </div>
+
+      <ModalKonfirmasi
+        terbuka={Boolean(itemAkanDihapus)}
+        judul="Hapus Publikasi"
+        deskripsi="Publikasi yang dihapus tidak dapat dikembalikan lagi. Pastikan Anda benar-benar ingin menghapus naskah ini."
+        namaItem={itemAkanDihapus?.title}
+        labelKonfirmasi="Hapus Permanen"
+        sedangMemproses={Boolean(itemAkanDihapus && busyId === itemAkanDihapus.id)}
+        onKonfirmasi={handleKonfirmasiHapus}
+        onTutup={() => setItemAkanDihapus(null)}
+      />
     </div>
   );
 }

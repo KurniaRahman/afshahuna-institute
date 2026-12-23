@@ -73,7 +73,10 @@ export default async function HybridHomePage() {
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="space-y-8 lg:col-span-8">
-            <HeroFeaturedSlider slides={homepage.headlines} />
+            <HeroFeaturedSlider
+              slides={homepage.headlines}
+              intervalMs={(general.heroCarouselDurationSeconds ?? 6) * 1000}
+            />
 
             {/* 3. Pilar Program & Layanan Utama */}
             <div>

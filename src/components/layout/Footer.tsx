@@ -1,6 +1,14 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Mail, MapPin, Clock, Phone } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Clock,
+  Facebook,
+  Instagram,
+  Mail,
+  MapPin,
+  Youtube,
+} from 'lucide-react';
 import type { GeneralSettings } from '@/lib/data/site';
 import { buildWhatsAppUrl } from '@/lib/navigation';
 
@@ -8,136 +16,177 @@ interface FooterProps {
   general: GeneralSettings;
 }
 
-export function Footer({ general }: FooterProps) {
+interface TautanFooter {
+  label: string;
+  href: string;
+}
+
+const daftarProgram: TautanFooter[] = [
+  { label: 'Katalog Kelas', href: '/katalog-kelas' },
+  { label: 'Bahasa Arab', href: '/katalog-kelas?kategori=bahasa-arab' },
+  { label: "Kajian Turats & Al-Qur'an", href: '/katalog-kelas?kategori=kajian-turats' },
+  { label: 'Kelas Intensif Riset', href: '/kelas-intensif' },
+  { label: 'Layanan Proofreading', href: '/proofreading' },
+];
+
+const daftarPublikasi: TautanFooter[] = [
+  { label: 'Esai Keilmuan', href: '/esai' },
+  { label: 'Artikel & Kajian Naskah', href: '/artikel' },
+  { label: 'Panduan Kirim Tulisan', href: '/bantuan#kirim-tulisan' },
+];
+
+const daftarLembaga: TautanFooter[] = [
+  { label: 'Tentang Afshahuna', href: '/tentang' },
+  { label: 'Kontak & Lokasi', href: '/kontak' },
+  { label: 'Pusat Bantuan & FAQ', href: '/bantuan' },
+];
+
+function renderKolomTautan(judulKolom: string, daftarTautan: TautanFooter[]) {
   return (
-    <footer className="border-t border-[#E5E7EB] bg-[#14532D] text-white">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <Image
-              src="/logo_only.jpeg"
-              alt="Afshahuna Institute"
-              width={44}
-              height={44}
-              className="h-11 w-11 rounded-lg bg-white object-cover"
-            />
+    <div>
+      <h4 className="text-[11px] font-bold uppercase tracking-widest text-[#86EFAC]">
+        {judulKolom}
+      </h4>
+      <ul className="mt-4 space-y-2.5 text-sm text-white/85">
+        {daftarTautan.map((tautan) => (
+          <li key={tautan.href}>
+            <Link
+              href={tautan.href}
+              className="underline-offset-4 transition-colors hover:text-white hover:underline"
+            >
+              {tautan.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function Footer({ general }: FooterProps) {
+  const daftarSosial = [
+    {
+      nama: 'Instagram',
+      url: general.socials.instagram,
+      ikon: Instagram,
+    },
+    {
+      nama: 'Facebook',
+      url: general.socials.facebook,
+      ikon: Facebook,
+    },
+    {
+      nama: 'YouTube',
+      url: general.socials.youtube,
+      ikon: Youtube,
+    },
+  ].filter((item): item is { nama: string; url: string; ikon: typeof Instagram } =>
+    Boolean(item.url)
+  );
+
+  return (
+    <footer className="border-t border-[#00A650] bg-[#14532D] text-white">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-14">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Kolom Identitas Editorial & Sekretariat */}
+          <div className="space-y-6 lg:col-span-5">
             <div>
-              <h3 className="font-heading text-lg font-bold text-white">{general.siteName}</h3>
-              <p className="text-xs text-[#D1FAE5]">Studi Naskah &amp; Bahasa</p>
+              <Link href="/" className="inline-flex items-center">
+                <Image
+                  src="/logo_tulisan_terang.png"
+                  alt={general.siteName}
+                  width={220}
+                  height={66}
+                  className="h-10 w-auto object-contain"
+                />
+              </Link>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-white/80">
+                {general.tagline}
+              </p>
             </div>
-          </div>
-          <p className="mt-4 text-sm leading-relaxed text-white/85">{general.tagline}</p>
-        </div>
 
-        <div>
-          <h4 className="font-heading text-sm font-semibold uppercase tracking-wider text-[#D1FAE5]">
-            Program &amp; Layanan
-          </h4>
-          <ul className="mt-4 space-y-2.5 text-sm text-white/85">
-            <li>
-              <Link href="/katalog-kelas" className="hover:text-white hover:underline">
-                Katalog Kelas
-              </Link>
-            </li>
-            <li>
-              <Link href="/katalog-kelas?kategori=bahasa-arab" className="hover:text-white hover:underline">
-                Kelas Bahasa Arab
-              </Link>
-            </li>
-            <li>
-              <Link href="/katalog-kelas?kategori=kajian-turats" className="hover:text-white hover:underline">
-                Kajian Turats &amp; Al-Qur&apos;an
-              </Link>
-            </li>
-            <li>
-              <Link href="/kelas-intensif" className="hover:text-white hover:underline">
-                Kelas Intensif Penelitian
-              </Link>
-            </li>
-            <li>
-              <Link href="/proofreading" className="hover:text-white hover:underline">
-                Layanan Proofreading
-              </Link>
-            </li>
-          </ul>
-        </div>
+            <div className="space-y-2 border-l-2 border-[#00A650] pl-4 text-xs text-white/80">
+              <p className="flex items-center gap-2">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#86EFAC]" aria-hidden="true" />
+                <span>{general.address}</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <Clock className="h-3.5 w-3.5 shrink-0 text-[#86EFAC]" aria-hidden="true" />
+                <span>{general.operationalHours}</span>
+              </p>
+              <p className="flex items-center gap-2">
+                <Mail className="h-3.5 w-3.5 shrink-0 text-[#86EFAC]" aria-hidden="true" />
+                <a
+                  href={`mailto:${general.editorialEmail}`}
+                  className="font-medium text-white/85 underline-offset-4 hover:text-white hover:underline"
+                >
+                  {general.editorialEmail}
+                </a>
+              </p>
+            </div>
 
-        <div>
-          <h4 className="font-heading text-sm font-semibold uppercase tracking-wider text-[#D1FAE5]">
-            Publikasi &amp; Informasi
-          </h4>
-          <ul className="mt-4 space-y-2.5 text-sm text-white/85">
-            <li>
-              <Link href="/esai" className="hover:text-white hover:underline">
-                Esai Keilmuan
-              </Link>
-            </li>
-            <li>
-              <Link href="/artikel" className="hover:text-white hover:underline">
-                Artikel &amp; Kajian Naskah
-              </Link>
-            </li>
-            <li>
-              <Link href="/tentang" className="hover:text-white hover:underline">
-                Tentang Lembaga
-              </Link>
-            </li>
-            <li>
-              <Link href="/bantuan#kirim-tulisan" className="hover:text-white hover:underline">
-                Panduan Kirim Tulisan
-              </Link>
-            </li>
-            <li>
-              <Link href="/kontak" className="hover:text-white hover:underline">
-                Kontak Kami
-              </Link>
-            </li>
-          </ul>
-        </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {daftarSosial.map((sosial) => {
+                const Ikon = sosial.ikon;
+                return (
+                  <a
+                    key={sosial.nama}
+                    href={sosial.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${sosial.nama} Afshahuna Institute`}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-transparent text-white/85 transition-colors hover:border-white/55 hover:bg-white/10 hover:text-white"
+                  >
+                    <Ikon className="h-4 w-4" />
+                  </a>
+                );
+              })}
 
-        <div>
-          <h4 className="font-heading text-sm font-semibold uppercase tracking-wider text-[#D1FAE5]">
-            Sekretariat &amp; Redaksi
-          </h4>
-          <ul className="mt-4 space-y-3 text-sm text-white/85">
-            <li className="flex items-start gap-2.5">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#00A650]" aria-hidden="true" />
-              <span>{general.address}</span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#00A650]" aria-hidden="true" />
-              <span>{general.operationalHours}</span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#00A650]" aria-hidden="true" />
-              <a href={`mailto:${general.editorialEmail}`} className="hover:text-white hover:underline">
-                {general.editorialEmail}
-              </a>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#00A650]" aria-hidden="true" />
               <a
                 href={buildWhatsAppUrl(general.whatsappNumber)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-white hover:underline"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-transparent px-3.5 py-2 text-xs font-semibold text-white/90 transition-colors hover:border-white/60 hover:bg-white/10 hover:text-white"
               >
-                WhatsApp Admin Resmi
+                <span>Hubungi Sekretariat</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
-            </li>
-          </ul>
+            </div>
+          </div>
+
+          {/* Kolom Navigasi Terstruktur */}
+          <div className="grid gap-8 sm:grid-cols-3 lg:col-span-7">
+            {renderKolomTautan('Program & Kelas', daftarProgram)}
+            {renderKolomTautan('Publikasi & Redaksi', daftarPublikasi)}
+            {renderKolomTautan('Lembaga', daftarLembaga)}
+          </div>
         </div>
       </div>
 
-      <div className="border-t border-white/15 bg-[#0f3f22]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-white/80 sm:flex-row sm:px-6">
-          <p>&copy; {new Date().getFullYear()} {general.siteName}. Seluruh hak cipta dilindungi.</p>
-          <div className="flex items-center gap-4">
-            <Link href="/sitemap.xml" className="hover:text-white">
+      {/* Sub-bar Copyright (aman dari tombol FloatingWhatsApp di kanan bawah) */}
+      <div className="border-t border-white/10 bg-[#0B2E18]">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-4 py-4 text-xs text-white/75 sm:flex-row sm:items-center sm:px-6 sm:pr-44">
+          <p>
+            &copy; {new Date().getFullYear()} {general.siteName}. Portal Studi Naskah &amp; Bahasa.
+          </p>
+          <div className="flex items-center gap-4 text-white/85">
+            <Link
+              href="/sitemap.xml"
+              className="underline-offset-4 hover:text-white hover:underline"
+            >
               Sitemap
             </Link>
-            <Link href="/kontak" className="hover:text-white">
+            <Link
+              href="/kontak"
+              className="underline-offset-4 hover:text-white hover:underline"
+            >
               Kontak
+            </Link>
+            <Link
+              href="/bantuan"
+              className="underline-offset-4 hover:text-white hover:underline"
+            >
+              Bantuan
             </Link>
           </div>
         </div>

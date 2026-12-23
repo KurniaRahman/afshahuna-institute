@@ -48,6 +48,12 @@ const globalSettingsSchema = z.object({
   editorialEmail: z.string().trim().email('Format email redaksi tidak valid.'),
   address: z.string().trim().min(4, 'Alamat sekretariat wajib diisi.').max(300),
   operationalHours: z.string().trim().min(4, 'Jam operasional wajib diisi.').max(150),
+  heroCarouselDurationSeconds: z.coerce
+    .number()
+    .int()
+    .min(2, 'Durasi carousel minimal 2 detik.')
+    .max(30, 'Durasi carousel maksimal 30 detik.')
+    .default(6),
   instagram: optionalUrl,
   youtube: optionalUrl,
   facebook: optionalUrl,
@@ -213,6 +219,7 @@ export async function saveGlobalSettingsAction(
     editorialEmail: formData.get('editorialEmail'),
     address: formData.get('address'),
     operationalHours: formData.get('operationalHours'),
+    heroCarouselDurationSeconds: formData.get('heroCarouselDurationSeconds') ?? 6,
     instagram: String(formData.get('instagram') || ''),
     youtube: String(formData.get('youtube') || ''),
     facebook: String(formData.get('facebook') || ''),
@@ -239,6 +246,7 @@ export async function saveGlobalSettingsAction(
       editorialEmail: d.editorialEmail,
       address: d.address,
       operationalHours: d.operationalHours,
+      heroCarouselDurationSeconds: d.heroCarouselDurationSeconds,
       socials: {
         instagram: d.instagram || '',
         youtube: d.youtube || '',
