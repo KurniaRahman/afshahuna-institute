@@ -1,24 +1,30 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
   FileText,
-  ImagePlus,
   Loader2,
+  RotateCcw,
   Save,
   Upload,
 } from 'lucide-react';
 import { RichTextEditor } from '@/components/admin/RichTextEditor';
+import { PratinjauSampul } from '@/components/admin/media/PratinjauSampul';
+import { useMediaPublikasi } from '@/components/admin/media/useMediaPublikasi';
 import {
   saveArticleAction,
   type PublicationActionState,
 } from '@/lib/actions/publications';
 import { adminPath } from '@/lib/auth/admin-path';
 import type { AdminArticleDetail } from '@/lib/data/publications';
+import {
+  BATAS_UKURAN_PDF_MB,
+  validasiBerkasPdf,
+} from '@/lib/supabase/storage-config';
 
 interface PublicationEditorFormProps {
   article?: AdminArticleDetail | null;
@@ -39,33 +45,60 @@ export function PublicationEditorForm({
   defaultAuthorId,
   justSaved = false,
 }: PublicationEditorFormProps) {
-  const boundAction = saveArticleAction.bind(null, article?.id ?? null);
-  const [state, formAction, isPending] = useActionState(boundAction, initialState);
+  const [state, setState] = useState<PublicationActionState>(initialState);
+  const [sedangMenyimpan, startTransition] = useTransition();
+  const [sedangUnggahMedia, setSedangUnggahMedia] = useState(false);
+  const [resetTrigger, setResetTrigger] = useState(0);
 
-  const [coverUrl, setCoverUrl] = useState(article?.coverImageUrl ?? '');
+  const {
+    sampulTertunda,
+    urlSampulTersimpan,
+    urlPratinjauSampul,
+    pilihBerkasSampul,
+    ubahUrlSampulManual,
+    hapusSampul,
+    tambahFotoNaskahTertunda,
+    hapusFotoNaskah,
+    unggahSemuaMediaSaatSubmit,
+    resetSemuaMedia,
+  } = useMediaPublikasi({
+    urlSampulAwal: article?.coverImageUrl ?? '',
+    kontenHtmlAwal: article?.content ?? '',
+  });
+
   const [pdfUrl, setPdfUrl] = useState(article?.pdfUrl ?? '');
-  const [uploadingCover, setUploadingCover] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
 
-  const handleUploadFile = async (
-    file: File | undefined,
-    folder: 'covers' | 'pdfs',
-    onSuccess: (url: string) => void
-  ) => {
+  const isPending = sedangUnggahMedia || sedangMenyimpan;
+
+  const handlePilihSampul = (berkas: File) => {
+    setUploadError(null);
+    setUploadSuccess(null);
+    const hasil = pilihBerkasSampul(berkas);
+    if (!hasil.berhasil && hasil.pesanError) {
+      setUploadError(hasil.pesanError);
+    }
+  };
+
+  const handleUploadPdf = async (file: File | undefined) => {
     if (!file) return;
     setUploadError(null);
     setUploadSuccess(null);
 
-    if (folder === 'covers') setUploadingCover(true);
-    else setUploadingPdf(true);
+    const pesanError = validasiBerkasPdf(file);
+    if (pesanError) {
+      setUploadError(pesanError);
+      return;
+    }
 
+    setUploadingPdf(true);
     try {
       const fd = new FormData();
       fd.append('file', file);
-      fd.append('folder', folder);
-      fd.append('prefix', folder === 'pdfs' ? 'kajian' : 'sampul');
+      fd.append('folder', 'pdfs');
+      fd.append('prefix', 'kajian');
 
       const res = await fetch('/api/admin/upload', {
         method: 'POST',
@@ -73,25 +106,64 @@ export function PublicationEditorForm({
       });
       const json = (await res.json()) as { publicUrl?: string; error?: string; provider?: string };
       if (!res.ok || !json.publicUrl) {
-        setUploadError(json.error || 'Gagal mengunggah berkas.');
+        setUploadError(json.error || 'Gagal mengunggah berkas PDF.');
       } else {
-        onSuccess(json.publicUrl);
+        setPdfUrl(json.publicUrl);
         setUploadSuccess(
-          folder === 'pdfs'
-            ? `PDF kajian berhasil diunggah (${json.provider === 'supabase' ? 'Supabase CDN' : 'Storage Lokal'}).`
-            : `Gambar sampul berhasil diunggah (${json.provider === 'supabase' ? 'Supabase CDN' : 'Storage Lokal'}).`
+          `PDF kajian berhasil diunggah (${json.provider === 'supabase' ? 'Supabase CDN' : 'Storage Lokal'}).`
         );
       }
     } catch {
-      setUploadError('Terjadi kesalahan jaringan saat mengunggah berkas.');
+      setUploadError('Terjadi kesalahan jaringan saat mengunggah berkas PDF.');
     } finally {
-      if (folder === 'covers') setUploadingCover(false);
-      else setUploadingPdf(false);
+      setUploadingPdf(false);
     }
   };
 
+  const handleSimpanPublikasi = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setState(initialState);
+    setUploadError(null);
+    setUploadSuccess(null);
+
+    const formElement = event.currentTarget;
+    const formData = new FormData(formElement);
+    const kontenSaatIni = String(formData.get('content') || '');
+
+    setSedangUnggahMedia(true);
+    try {
+      const hasilMedia = await unggahSemuaMediaSaatSubmit(kontenSaatIni);
+      formData.set('coverImageUrl', hasilMedia.urlSampulFinal);
+      formData.set('content', hasilMedia.kontenFinal);
+      formData.set('objekBaruTerunggah', JSON.stringify(hasilMedia.objekBaruTerunggah));
+      formData.set('mediaDitandaiHapus', JSON.stringify(hasilMedia.mediaDitandaiHapusFinal));
+
+      startTransition(async () => {
+        const hasilAksi = await saveArticleAction(article?.id ?? null, initialState, formData);
+        if (hasilAksi?.error) {
+          setState(hasilAksi);
+        }
+      });
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : 'Gagal mengunggah media ke Supabase Storage.'
+      );
+    } finally {
+      setSedangUnggahMedia(false);
+    }
+  };
+
+  const handleResetForm = () => {
+    resetSemuaMedia();
+    setPdfUrl(article?.pdfUrl ?? '');
+    setUploadError(null);
+    setUploadSuccess(null);
+    setState(initialState);
+    setResetTrigger((prev) => prev + 1);
+  };
+
   return (
-    <form action={formAction} className="space-y-6">
+    <form onSubmit={handleSimpanPublikasi} onReset={handleResetForm} className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={adminPath('/publikasi')}
@@ -242,7 +314,13 @@ export function PublicationEditorForm({
               <label className="mb-1.5 block text-xs font-semibold text-[#111827]">
                 Isi Naskah (Mendukung HTML &amp; Blok Kutipan Arab RTL)
               </label>
-              <RichTextEditor name="content" defaultValue={article?.content ?? ''} />
+              <RichTextEditor
+                name="content"
+                defaultValue={article?.content ?? ''}
+                onTambahFotoNaskah={tambahFotoNaskahTertunda}
+                onHapusFotoNaskah={hapusFotoNaskah}
+                resetTrigger={resetTrigger}
+              />
             </div>
           </div>
 
@@ -285,7 +363,7 @@ export function PublicationEditorForm({
 
             <div>
               <label htmlFor="pdfUrl" className="block text-xs font-semibold text-[#111827]">
-                File PDF Kajian Lengkap (Maks. 15 MB)
+                File PDF Kajian Lengkap (Maks. {BATAS_UKURAN_PDF_MB} MB)
               </label>
               <div className="mt-1 flex flex-col gap-2 sm:flex-row">
                 <input
@@ -308,9 +386,7 @@ export function PublicationEditorForm({
                     type="file"
                     accept="application/pdf"
                     className="hidden"
-                    onChange={(e) =>
-                      handleUploadFile(e.target.files?.[0], 'pdfs', (url) => setPdfUrl(url))
-                    }
+                    onChange={(e) => handleUploadPdf(e.target.files?.[0])}
                   />
                 </label>
               </div>
@@ -464,61 +540,47 @@ export function PublicationEditorForm({
               </label>
             </div>
 
-            <button
-              type="submit"
-              disabled={isPending}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#14532D] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0f3f22] disabled:opacity-60"
-            >
-              {isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Save className="h-4 w-4" />
-              )}
-              <span>{article ? 'Simpan Perubahan' : 'Simpan Naskah'}</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="submit"
+                disabled={isPending}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#14532D] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0f3f22] disabled:opacity-60"
+              >
+                {isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
+                <span>
+                  {sedangUnggahMedia
+                    ? 'Mengunggah Media...'
+                    : article
+                      ? 'Simpan Perubahan'
+                      : 'Simpan Naskah'}
+                </span>
+              </button>
+
+              <button
+                type="reset"
+                disabled={isPending}
+                title="Reset perubahan form & media"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2.5 text-xs font-semibold text-[#4B5563] transition-colors hover:bg-[#F4F7F5] disabled:opacity-60"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>Reset</span>
+              </button>
+            </div>
           </div>
 
           {/* Gambar Sampul */}
-          <div className="space-y-3 rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
-            <h2 className="font-heading text-base font-bold text-[#111827]">
-              Gambar Sampul (Maks. 2 MB)
-            </h2>
-
-            <input
-              name="coverImageUrl"
-              type="text"
-              value={coverUrl}
-              onChange={(e) => setCoverUrl(e.target.value)}
-              placeholder="URL sampul atau unggah JPG/PNG/WebP"
-              className="w-full rounded-lg border border-[#E5E7EB] px-3 py-2 text-xs text-[#111827]"
-            />
-
-            <label className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#14532D] bg-[#F4F7F5] px-3 py-2 text-xs font-semibold text-[#14532D] hover:bg-[#D1FAE5]">
-              {uploadingCover ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <ImagePlus className="h-4 w-4" />
-              )}
-              <span>{uploadingCover ? 'Mengunggah Sampul...' : 'Unggah Gambar Sampul'}</span>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="hidden"
-                onChange={(e) =>
-                  handleUploadFile(e.target.files?.[0], 'covers', (url) => setCoverUrl(url))
-                }
-              />
-            </label>
-
-            {coverUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={coverUrl}
-                alt="Pratinjau sampul"
-                className="aspect-video w-full rounded-lg border border-[#E5E7EB] object-cover"
-              />
-            )}
-          </div>
+          <PratinjauSampul
+            urlPratinjau={urlPratinjauSampul}
+            urlTersimpan={urlSampulTersimpan}
+            sampulTertunda={sampulTertunda}
+            onPilihBerkas={handlePilihSampul}
+            onUbahUrlManual={ubahUrlSampulManual}
+            onHapusSampul={hapusSampul}
+          />
 
           {/* Tag Topik */}
           <div className="space-y-3 rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-sm">

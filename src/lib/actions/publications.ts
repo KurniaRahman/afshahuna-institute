@@ -14,6 +14,7 @@ import {
   sanitizeArticleHtml,
   slugifyText,
 } from '@/lib/sanitize';
+import { hapusBanyakMediaDariStorage } from '@/lib/supabase/storage';
 
 export interface PublicationActionState {
   success?: boolean;
@@ -119,25 +120,48 @@ function extractArticleFormData(formData: FormData, fallbackAuthorId: string) {
   };
 }
 
+function parseDaftarStringJson(nilaiRaw: FormDataEntryValue | null): string[] {
+  if (typeof nilaiRaw !== 'string' || !nilaiRaw.trim()) return [];
+  try {
+    const parsed = JSON.parse(nilaiRaw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is string => typeof item === 'string' && item.trim().length > 0);
+  } catch {
+    return [];
+  }
+}
+
 export async function saveArticleAction(
   articleId: string | null,
   _prevState: PublicationActionState,
   formData: FormData
 ): Promise<PublicationActionState> {
+  const objekBaruTerunggah = parseDaftarStringJson(formData.get('objekBaruTerunggah'));
+  const mediaDitandaiHapus = parseDaftarStringJson(formData.get('mediaDitandaiHapus'));
+
+  const rollbackObjekBaru = async () => {
+    if (objekBaruTerunggah.length > 0) {
+      await hapusBanyakMediaDariStorage(objekBaruTerunggah);
+    }
+  };
+
   let actor;
   try {
     actor = await requireRole(ALL_INTERNAL_ROLES);
   } catch (err) {
+    await rollbackObjekBaru();
     return { error: err instanceof ForbiddenError ? err.message : 'Akses ditolak.' };
   }
 
   if (!db) {
+    await rollbackObjekBaru();
     return { error: 'Database belum terhubung.' };
   }
 
   const raw = extractArticleFormData(formData, actor.userId);
   const parsed = articleInputSchema.safeParse(raw);
   if (!parsed.success) {
+    await rollbackObjekBaru();
     return { error: parsed.error.issues[0]?.message || 'Data publikasi tidak valid.' };
   }
 
@@ -145,6 +169,7 @@ export async function saveArticleAction(
   const cleanHtml = sanitizeArticleHtml(data.content);
   const strippedText = cleanHtml.replace(/<[^>]+>/g, '').trim();
   if (strippedText.length < 10) {
+    await rollbackObjekBaru();
     return { error: 'Konten tulisan tidak valid atau kosong setelah sanitasi HTML.' };
   }
 
@@ -155,6 +180,7 @@ export async function saveArticleAction(
     .limit(1);
 
   if (!cat || cat.module !== 'publikasi') {
+    await rollbackObjekBaru();
     return { error: 'Kategori yang dipilih bukan kategori modul publikasi.' };
   }
 
@@ -173,6 +199,7 @@ export async function saveArticleAction(
         .limit(1);
 
       if (!existing) {
+        await rollbackObjekBaru();
         return { error: 'Artikel tidak ditemukan.' };
       }
 
@@ -254,8 +281,13 @@ export async function saveArticleAction(
       }
     }
 
+    if (mediaDitandaiHapus.length > 0) {
+      await hapusBanyakMediaDariStorage(mediaDitandaiHapus);
+    }
+
     revalidatePublicationCaches(finalSlug);
   } catch {
+    await rollbackObjekBaru();
     return { error: 'Gagal menyimpan data publikasi ke database.' };
   }
 

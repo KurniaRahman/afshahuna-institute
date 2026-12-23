@@ -1,10 +1,15 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Extension } from '@tiptap/core';
 import ImageExtension from '@tiptap/extension-image';
 import Placeholder from '@tiptap/extension-placeholder';
-import { EditorContent, useEditor } from '@tiptap/react';
+import {
+  EditorContent,
+  ReactNodeViewRenderer,
+  useEditor,
+  type NodeViewProps,
+} from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import {
   Bold,
@@ -16,7 +21,6 @@ import {
   Link2,
   List,
   ListOrdered,
-  Loader2,
   Minus,
   Quote,
   Redo2,
@@ -24,10 +28,18 @@ import {
   Undo2,
   Unlink,
 } from 'lucide-react';
+import { BlokFotoNaskah } from '@/components/admin/media/BlokFotoNaskah';
+import {
+  BATAS_UKURAN_GAMBAR_MB,
+  validasiBerkasGambar,
+} from '@/lib/supabase/storage-config';
 
 interface RichTextEditorProps {
   name: string;
   defaultValue?: string;
+  onTambahFotoNaskah?: (berkas: File) => { objectUrl?: string; pesanError?: string };
+  onHapusFotoNaskah?: (src: string) => void;
+  resetTrigger?: number;
 }
 
 const TextDirectionExtension = Extension.create({
@@ -55,11 +67,39 @@ const TextDirectionExtension = Extension.create({
   },
 });
 
-export function RichTextEditor({ name, defaultValue = '' }: RichTextEditorProps) {
+export function RichTextEditor({
+  name,
+  defaultValue = '',
+  onTambahFotoNaskah,
+  onHapusFotoNaskah,
+  resetTrigger = 0,
+}: RichTextEditorProps) {
   const [htmlValue, setHtmlValue] = useState(defaultValue);
-  const [uploadingImage, setUploadingImage] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const onHapusFotoRef = useRef(onHapusFotoNaskah);
+
+  useEffect(() => {
+    onHapusFotoRef.current = onHapusFotoNaskah;
+  }, [onHapusFotoNaskah]);
+
+  const ekstensiGambarNaskah = useMemo(
+    () =>
+      ImageExtension.configure({
+        inline: false,
+        allowBase64: false,
+      }).extend({
+        addNodeView() {
+          return ReactNodeViewRenderer((props: NodeViewProps) => (
+            <BlokFotoNaskah
+              {...props}
+              onHapusFoto={(src) => onHapusFotoRef.current?.(src)}
+            />
+          ));
+        },
+      }),
+    []
+  );
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -74,10 +114,7 @@ export function RichTextEditor({ name, defaultValue = '' }: RichTextEditorProps)
           },
         },
       }),
-      ImageExtension.configure({
-        inline: false,
-        allowBase64: false,
-      }),
+      ekstensiGambarNaskah,
       Placeholder.configure({
         placeholder:
           'Mulai menulis esai atau kajian naskah di sini... Gunakan tombol "+ Blok Arab RTL" untuk kutipan berbahasa Arab.',
@@ -95,6 +132,13 @@ export function RichTextEditor({ name, defaultValue = '' }: RichTextEditorProps)
       setHtmlValue(activeEditor.getHTML());
     },
   });
+
+  useEffect(() => {
+    if (!editor || resetTrigger === 0) return;
+    editor.commands.setContent(defaultValue || '<p></p>');
+    setHtmlValue(defaultValue);
+    setImageError(null);
+  }, [defaultValue, editor, resetTrigger]);
 
   const handleToggleLink = () => {
     if (!editor) return;
@@ -173,30 +217,25 @@ export function RichTextEditor({ name, defaultValue = '' }: RichTextEditorProps)
       .run();
   };
 
-  const handleImageUpload = async (file: File | undefined) => {
+  const handlePilihFotoNaskah = (file: File | undefined) => {
     if (!file || !editor) return;
     setImageError(null);
-    setUploadingImage(true);
 
-    try {
-      const fd = new FormData();
-      fd.append('file', file);
-      fd.append('folder', 'covers');
-      fd.append('prefix', 'inline');
-
-      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
-      const json = (await res.json()) as { publicUrl?: string; error?: string };
-      if (!res.ok || !json.publicUrl) {
-        setImageError(json.error || 'Gagal mengunggah gambar ke dalam naskah.');
+    if (onTambahFotoNaskah) {
+      const hasil = onTambahFotoNaskah(file);
+      if (hasil.pesanError || !hasil.objectUrl) {
+        setImageError(hasil.pesanError || 'Gagal memproses foto naskah.');
       } else {
-        editor.chain().focus().setImage({ src: json.publicUrl, alt: file.name }).run();
+        editor.chain().focus().setImage({ src: hasil.objectUrl, alt: file.name }).run();
       }
-    } catch {
-      setImageError('Gagal mengunggah gambar karena gangguan jaringan.');
-    } finally {
-      setUploadingImage(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
+    } else {
+      const pesanError = validasiBerkasGambar(file);
+      if (pesanError) {
+        setImageError(pesanError);
+      }
     }
+
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const btnClass = (active = false) =>
@@ -319,23 +358,18 @@ export function RichTextEditor({ name, defaultValue = '' }: RichTextEditorProps)
 
         <button
           type="button"
-          disabled={uploadingImage}
           onClick={() => fileInputRef.current?.click()}
           className={btnClass(false)}
-          title="Sisipkan Gambar ke Naskah (Maks. 2 MB)"
+          title={`Sisipkan Gambar ke Naskah (Maks. ${BATAS_UKURAN_GAMBAR_MB} MB)`}
         >
-          {uploadingImage ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <ImagePlus className="h-4 w-4" />
-          )}
+          <ImagePlus className="h-4 w-4" />
         </button>
         <input
           ref={fileInputRef}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           className="hidden"
-          onChange={(e) => handleImageUpload(e.target.files?.[0])}
+          onChange={(e) => handlePilihFotoNaskah(e.target.files?.[0])}
         />
 
         <span className="mx-1 h-5 w-px bg-[#E5E7EB]" aria-hidden="true" />

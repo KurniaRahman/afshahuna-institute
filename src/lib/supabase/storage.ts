@@ -1,18 +1,26 @@
 import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import {
+  BATAS_UKURAN_GAMBAR_BYTE,
+  BATAS_UKURAN_PDF_BYTE,
+  BUCKET_STORAGE_DEFAULT,
+  ekstrakPathObjekStorage,
+  validasiBerkasGambar,
+  validasiBerkasPdf,
+  type FolderMedia,
+} from './storage-config';
 
-export type MediaFolder = 'covers' | 'posters' | 'pdfs' | 'ads' | 'avatars';
+export type MediaFolder = FolderMedia;
 
-const DEFAULT_BUCKET = process.env.SUPABASE_STORAGE_BUCKET || 'afshahuna-media';
-
-const IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const PDF_MIME_TYPES = new Set(['application/pdf']);
-
-export const MAX_IMAGE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
-export const MAX_PDF_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
+export const MAX_IMAGE_SIZE_BYTES = BATAS_UKURAN_GAMBAR_BYTE;
+export const MAX_PDF_SIZE_BYTES = BATAS_UKURAN_PDF_BYTE;
 
 let cachedAdminClient: SupabaseClient | null = null;
+
+function isLingkunganProduksi(): boolean {
+  return process.env.NODE_ENV === 'production';
+}
 
 export function isSupabaseStorageConfigured(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -25,8 +33,8 @@ export function isSupabaseStorageConfigured(): boolean {
 }
 
 /**
- * Returns a server-side Supabase client configured with the Service Role key
- * for privileged storage operations (uploads & deletions from Server Actions).
+ * Mengembalikan klien Supabase server-side dengan Service Role key
+ * untuk operasi storage terotorisasi (unggah & hapus dari Server Actions / API Route).
  */
 export function getSupabaseStorageAdmin(): SupabaseClient {
   if (cachedAdminClient) return cachedAdminClient;
@@ -36,7 +44,7 @@ export function getSupabaseStorageAdmin(): SupabaseClient {
 
   if (!supabaseUrl || !serviceRoleKey || !isSupabaseStorageConfigured()) {
     throw new Error(
-      'Missing Supabase Storage configuration (NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY).'
+      'Konfigurasi Supabase Storage belum lengkap (NEXT_PUBLIC_SUPABASE_URL atau SUPABASE_SERVICE_ROLE_KEY).'
     );
   }
 
@@ -47,21 +55,10 @@ export function getSupabaseStorageAdmin(): SupabaseClient {
 }
 
 export function validateStorageFile(file: File, folder: MediaFolder): void {
-  const isPdf = folder === 'pdfs';
-  const allowedMimes = isPdf ? PDF_MIME_TYPES : IMAGE_MIME_TYPES;
-  const maxBytes = isPdf ? MAX_PDF_SIZE_BYTES : MAX_IMAGE_SIZE_BYTES;
-
-  if (!allowedMimes.has(file.type)) {
-    throw new Error(
-      isPdf
-        ? 'Format dokumen kajian harus berupa file PDF (.pdf).'
-        : 'Format gambar harus berupa JPG, PNG, atau WebP.'
-    );
-  }
-
-  if (file.size > maxBytes) {
-    const maxMb = Math.round(maxBytes / (1024 * 1024));
-    throw new Error(`Ukuran file melebihi batas maksimum ${maxMb} MB.`);
+  const pesanError =
+    folder === 'pdfs' ? validasiBerkasPdf(file) : validasiBerkasGambar(file);
+  if (pesanError) {
+    throw new Error(pesanError);
   }
 }
 
@@ -80,7 +77,12 @@ export async function uploadMediaToStorage(params: {
   fileNamePrefix?: string;
   bucket?: string;
 }): Promise<{ path: string; publicUrl: string; provider: 'supabase' | 'local' }> {
-  const { file, folder, fileNamePrefix = 'afshahuna', bucket = DEFAULT_BUCKET } = params;
+  const {
+    file,
+    folder,
+    fileNamePrefix = 'afshahuna',
+    bucket = BUCKET_STORAGE_DEFAULT,
+  } = params;
   validateStorageFile(file, folder);
 
   const objectPath = buildSafeObjectPath(file, folder, fileNamePrefix);
@@ -105,7 +107,13 @@ export async function uploadMediaToStorage(params: {
     };
   }
 
-  // Local fallback for development when Supabase Storage credentials are not yet configured
+  if (isLingkunganProduksi()) {
+    throw new Error(
+      'Supabase Storage belum terkonfigurasi di produksi. Fallback public/uploads dinonaktifkan.'
+    );
+  }
+
+  // Fallback lokal khusus pengembangan ketika kredensial Supabase Storage belum diatur
   const uploadsRoot = path.join(process.cwd(), 'public', 'uploads');
   const targetFilePath = path.join(uploadsRoot, objectPath);
   await mkdir(path.dirname(targetFilePath), { recursive: true });
@@ -119,27 +127,76 @@ export async function uploadMediaToStorage(params: {
 }
 
 export async function deleteMediaFromStorage(
-  objectPath: string,
-  bucket: string = DEFAULT_BUCKET
+  objectPathOrUrl: string,
+  bucket: string = BUCKET_STORAGE_DEFAULT
 ): Promise<void> {
+  const normalizedPath = ekstrakPathObjekStorage(objectPathOrUrl, bucket);
+  if (!normalizedPath) {
+    return;
+  }
+
   if (isSupabaseStorageConfigured()) {
     const client = getSupabaseStorageAdmin();
-    const { error } = await client.storage.from(bucket).remove([objectPath]);
+    const { error } = await client.storage.from(bucket).remove([normalizedPath]);
     if (error) {
       throw new Error(`Gagal menghapus file dari Supabase Storage: ${error.message}`);
     }
     return;
   }
 
-  const sanitizedPath = objectPath.replace(/^\/+uploads\/+/, '');
+  if (isLingkunganProduksi()) {
+    throw new Error(
+      'Supabase Storage belum terkonfigurasi di produksi. Fallback public/uploads dinonaktifkan.'
+    );
+  }
+
   const uploadsRoot = path.resolve(process.cwd(), 'public', 'uploads');
-  const targetFilePath = path.resolve(uploadsRoot, sanitizedPath);
+  const targetFilePath = path.resolve(uploadsRoot, normalizedPath);
   if (!targetFilePath.startsWith(uploadsRoot)) {
     throw new Error('Path file tidak valid.');
   }
   try {
     await unlink(targetFilePath);
   } catch {
-    // Ignore missing local file during cleanup
+    // Abaikan jika berkas lokal sudah tidak ada saat pembersihan
   }
+}
+
+/**
+ * Menghapus beberapa objek media dari storage secara batch (untuk rollback atau pembersihan file lama).
+ * Kesalahan per item dicatat tanpa menghentikan penghapusan item lainnya.
+ */
+export async function hapusBanyakMediaDariStorage(
+  daftarPathAtauUrl: string[],
+  bucket: string = BUCKET_STORAGE_DEFAULT
+): Promise<void> {
+  const daftarPathUnik = Array.from(
+    new Set(
+      daftarPathAtauUrl
+        .map((item) => ekstrakPathObjekStorage(item, bucket))
+        .filter((item): item is string => Boolean(item))
+    )
+  );
+
+  if (daftarPathUnik.length === 0) return;
+
+  if (isSupabaseStorageConfigured()) {
+    const client = getSupabaseStorageAdmin();
+    const { error } = await client.storage.from(bucket).remove(daftarPathUnik);
+    if (error) {
+      console.error('[storage] Gagal menghapus batch objek Supabase:', error.message);
+    }
+    return;
+  }
+
+  if (isLingkunganProduksi()) {
+    console.error(
+      '[storage] Supabase Storage belum terkonfigurasi di produksi saat pembersihan batch.'
+    );
+    return;
+  }
+
+  await Promise.allSettled(
+    daftarPathUnik.map((itemPath) => deleteMediaFromStorage(itemPath, bucket))
+  );
 }
