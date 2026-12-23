@@ -19,6 +19,7 @@ import {
   toggleAdSlotActiveAction,
   type AdActionState,
 } from '@/lib/actions/ads';
+import { ModalKonfirmasi } from '@/components/ui/ModalKonfirmasi';
 import {
   AD_PLACEMENT_LABELS,
   getAdScheduleStatus,
@@ -41,6 +42,7 @@ function toDatetimeLocalValue(iso?: string): string {
 
 export function AdSlotsManager({ adSlots }: AdSlotsManagerProps) {
   const [editingAd, setEditingAd] = useState<AdminAdSlotItem | null>(null);
+  const [iklanAkanDihapus, setIklanAkanDihapus] = useState<AdminAdSlotItem | null>(null);
   const boundAction = saveAdSlotAction.bind(null, editingAd?.id ?? null);
   const [formState, formAction, isPending] = useActionState(boundAction, initialState);
 
@@ -100,13 +102,15 @@ export function AdSlotsManager({ adSlots }: AdSlotsManagerProps) {
     setBusyId(null);
   };
 
-  const handleDelete = async (ad: AdminAdSlotItem) => {
-    if (!window.confirm(`Hapus banner iklan "${ad.title}"?`)) return;
-    setBusyId(ad.id);
+  const handleKonfirmasiHapus = async () => {
+    if (!iklanAkanDihapus) return;
+    const target = iklanAkanDihapus;
+    setBusyId(target.id);
     setFeedback(null);
-    const res = await deleteAdSlotAction(ad.id);
+    const res = await deleteAdSlotAction(target.id);
     setFeedback(res);
     setBusyId(null);
+    setIklanAkanDihapus(null);
   };
 
   const defaultEndIso = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
@@ -423,7 +427,7 @@ export function AdSlotsManager({ adSlots }: AdSlotsManagerProps) {
                           <button
                             type="button"
                             disabled={isBusy}
-                            onClick={() => handleDelete(ad)}
+                            onClick={() => setIklanAkanDihapus(ad)}
                             title="Hapus"
                             className="rounded-lg border border-[#E5E7EB] p-1.5 text-[#DC2626] hover:bg-[#DC2626]/10"
                           >
@@ -443,6 +447,17 @@ export function AdSlotsManager({ adSlots }: AdSlotsManagerProps) {
           </div>
         )}
       </section>
+
+      <ModalKonfirmasi
+        terbuka={Boolean(iklanAkanDihapus)}
+        judul="Hapus Banner Iklan"
+        deskripsi="Slot banner iklan yang dihapus akan langsung hilang dari halaman publik. Lanjutkan penghapusan?"
+        namaItem={iklanAkanDihapus?.title}
+        labelKonfirmasi="Ya, Hapus Iklan"
+        sedangMemproses={Boolean(iklanAkanDihapus && busyId === iklanAkanDihapus.id)}
+        onKonfirmasi={handleKonfirmasiHapus}
+        onTutup={() => setIklanAkanDihapus(null)}
+      />
     </div>
   );
 }

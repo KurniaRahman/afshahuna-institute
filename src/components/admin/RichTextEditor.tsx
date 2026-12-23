@@ -29,6 +29,7 @@ import {
   Unlink,
 } from 'lucide-react';
 import { BlokFotoNaskah } from '@/components/admin/media/BlokFotoNaskah';
+import { ModalTautanEditor } from '@/components/ui/ModalTautanEditor';
 import {
   BATAS_UKURAN_GAMBAR_MB,
   validasiBerkasGambar,
@@ -76,6 +77,9 @@ export function RichTextEditor({
 }: RichTextEditorProps) {
   const [htmlValue, setHtmlValue] = useState(defaultValue);
   const [imageError, setImageError] = useState<string | null>(null);
+  const [modalTautanTerbuka, setModalTautanTerbuka] = useState(false);
+  const [urlTautanAktif, setUrlTautanAktif] = useState('');
+  const [sedangEditTautan, setSedangEditTautan] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const onHapusFotoRef = useRef(onHapusFotoNaskah);
 
@@ -140,24 +144,31 @@ export function RichTextEditor({
     setImageError(null);
   }, [defaultValue, editor, resetTrigger]);
 
-  const handleToggleLink = () => {
+  const handleBukaModalTautan = () => {
     if (!editor) return;
-    const previousUrl = editor.getAttributes('link').href as string | undefined;
-    const url = window.prompt('Masukkan URL tautan (https://...):', previousUrl || 'https://');
-    if (url === null) return;
+    const previousUrl = (editor.getAttributes('link').href as string | undefined) || '';
+    setUrlTautanAktif(previousUrl);
+    setSedangEditTautan(editor.isActive('link'));
+    setModalTautanTerbuka(true);
+  };
 
-    const trimmed = url.trim();
-    if (!trimmed) {
-      editor.chain().focus().extendMarkRange('link').unsetLink().run();
-      return;
-    }
-
+  const handleTerapkanTautan = (url: string, bukaTabBaru: boolean) => {
+    if (!editor) return;
     editor
       .chain()
       .focus()
       .extendMarkRange('link')
-      .setLink({ href: trimmed, target: '_blank', rel: 'noopener noreferrer' })
+      .setLink({
+        href: url,
+        target: bukaTabBaru ? '_blank' : null,
+        rel: bukaTabBaru ? 'noopener noreferrer' : null,
+      })
       .run();
+  };
+
+  const handleHapusTautan = () => {
+    if (!editor) return;
+    editor.chain().focus().extendMarkRange('link').unsetLink().run();
   };
 
   const handleInsertArabicRtlBlock = () => {
@@ -338,7 +349,7 @@ export function RichTextEditor({
 
         <button
           type="button"
-          onClick={handleToggleLink}
+          onClick={handleBukaModalTautan}
           className={btnClass(editor?.isActive('link'))}
           title="Tambah / Edit Tautan"
         >
@@ -426,6 +437,15 @@ export function RichTextEditor({
 
       {/* WYSIWYG Canvas */}
       <EditorContent editor={editor} />
+
+      <ModalTautanEditor
+        terbuka={modalTautanTerbuka}
+        urlAwal={urlTautanAktif}
+        sedangEditTautan={sedangEditTautan}
+        onTerapkan={handleTerapkanTautan}
+        onHapusTautan={handleHapusTautan}
+        onTutup={() => setModalTautanTerbuka(false)}
+      />
     </div>
   );
 }

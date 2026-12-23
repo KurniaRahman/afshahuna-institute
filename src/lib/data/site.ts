@@ -10,6 +10,7 @@ export interface GeneralSettings {
   editorialEmail: string;
   address: string;
   operationalHours: string;
+  heroCarouselDurationSeconds: number;
   socials: {
     instagram?: string;
     youtube?: string;
@@ -82,6 +83,7 @@ const DEFAULT_GENERAL_SETTINGS: GeneralSettings = {
   editorialEmail: 'redaksi@afshahunainstitute.id',
   address: 'Yogyakarta, Indonesia',
   operationalHours: 'Senin–Sabtu, 08.30–16.30 WIB',
+  heroCarouselDurationSeconds: 6,
   socials: {
     instagram: 'https://instagram.com/afshahunainstitute',
     youtube: 'https://youtube.com/@afshahunainstitute',

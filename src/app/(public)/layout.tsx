@@ -14,7 +14,7 @@ export default async function PublicLayout({
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#FFFFFF]">
       <TopUtilityBar general={general} announcement={announcement} />
-      <MainNavbar />
+      <MainNavbar general={general} />
       <div className="flex-1">{children}</div>
       <Footer general={general} />
       <FloatingWhatsApp whatsappNumber={general.whatsappNumber} />
