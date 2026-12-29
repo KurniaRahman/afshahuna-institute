@@ -200,8 +200,8 @@ export function ProgramCatalogView({
             <span className="font-semibold text-[#14532D]">{heading}</span>
           </nav>
 
-          <h1 className="mt-2 font-heading text-3xl font-bold text-[#111827]">{heading}</h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-[#4B5563]">{subtitle}</p>
+          <h1 className="mt-2 font-heading text-2xl font-bold text-[#111827] sm:text-3xl">{heading}</h1>
+          <p className="mt-1.5 max-w-2xl text-xs text-[#4B5563] sm:text-sm">{subtitle}</p>
         </div>
       </section>
 

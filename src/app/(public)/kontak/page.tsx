@@ -39,10 +39,10 @@ export default async function KontakPage() {
             <span className="font-semibold text-[#14532D]">Kontak</span>
           </nav>
 
-          <h1 className="mt-3 max-w-3xl font-heading text-3xl font-bold text-[#111827] sm:text-4xl">
+          <h1 className="mt-3 max-w-3xl font-heading text-2xl font-bold leading-tight text-[#111827] sm:text-3xl lg:text-4xl">
             {contact.title}
           </h1>
-          <p className="mt-2 max-w-2xl text-base leading-relaxed text-[#4B5563]">
+          <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#4B5563] sm:text-sm lg:text-base">
             {contact.description}
           </p>
         </div>
@@ -50,12 +50,12 @@ export default async function KontakPage() {
 
       <section className="mx-auto mt-10 max-w-7xl px-4 sm:px-6">
         <div className="grid gap-6 md:grid-cols-2">
-          <div className="space-y-4 rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-sm">
-            <h2 className="font-heading text-lg font-bold text-[#111827]">
+          <div className="space-y-4 rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm sm:p-6">
+            <h2 className="font-heading text-base font-bold text-[#111827] sm:text-lg">
               Saluran Komunikasi Resmi
             </h2>
 
-            <div className="space-y-4 text-sm text-[#4B5563]">
+            <div className="space-y-4 text-xs text-[#4B5563] sm:text-sm">
               <div className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#14532D]" aria-hidden="true" />
                 <div>
@@ -87,12 +87,12 @@ export default async function KontakPage() {
             </div>
           </div>
 
-          <div className="flex flex-col justify-between space-y-6 rounded-2xl bg-[#14532D] p-6 text-white shadow-sm">
+          <div className="flex flex-col justify-between space-y-6 rounded-2xl bg-[#14532D] p-5 text-white shadow-sm sm:p-6">
             <div>
-              <h2 className="font-heading text-xl font-bold">
+              <h2 className="font-heading text-lg font-bold sm:text-xl">
                 Konsultasi Cepat WhatsApp &amp; Media Sosial
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-white/85">
+              <p className="mt-2 text-xs leading-relaxed text-white/85 sm:text-sm">
                 Untuk informasi pendaftaran kelas Online/Offline, jadwal pendampingan riset, atau estimasi layanan Proofreading, hubungi admin kami langsung melalui WhatsApp.
               </p>
 
@@ -100,7 +100,7 @@ export default async function KontakPage() {
                 href={buildWhatsAppUrl(general.whatsappNumber)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#00A650] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#008f45]"
+                className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#00A650] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#008f45] sm:px-5 sm:py-3 sm:text-sm"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 <span>Chat WhatsApp Admin Resmi</span>

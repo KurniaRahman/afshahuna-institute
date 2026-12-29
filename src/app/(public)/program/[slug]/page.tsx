@@ -115,11 +115,11 @@ export default async function ProgramDetailPage({ params }: ProgramDetailPagePro
                 )}
               </div>
 
-              <h1 className="font-heading text-3xl font-bold leading-tight text-[#111827]">
+              <h1 className="font-heading text-2xl font-bold leading-tight text-[#111827] sm:text-3xl lg:text-4xl">
                 {program.title}
               </h1>
 
-              <p className="text-base leading-relaxed text-[#4B5563]">{program.summary}</p>
+              <p className="text-xs leading-relaxed text-[#4B5563] sm:text-sm lg:text-base">{program.summary}</p>
             </div>
 
             {program.posterUrl && (
@@ -171,7 +171,7 @@ export default async function ProgramDetailPage({ params }: ProgramDetailPagePro
 
             {/* Deskripsi Lengkap */}
             <section className="space-y-3">
-              <h2 className="border-l-4 border-[#00A650] pl-3 font-heading text-xl font-bold text-[#111827]">
+              <h2 className="border-l-4 border-[#00A650] pl-3 font-heading text-lg font-bold text-[#111827] sm:text-xl">
                 Tentang Program
               </h2>
               <div
@@ -182,13 +182,13 @@ export default async function ProgramDetailPage({ params }: ProgramDetailPagePro
 
             {/* Rincian Silabus */}
             {program.syllabusItems.length > 0 && (
-              <section className="rounded-xl border border-[#E5E7EB] bg-[#F4F7F5] p-6">
-                <h2 className="font-heading text-lg font-bold text-[#111827]">
+              <section className="rounded-xl border border-[#E5E7EB] bg-[#F4F7F5] p-4 sm:p-6">
+                <h2 className="font-heading text-base font-bold text-[#111827] sm:text-lg">
                   Rincian Silabus &amp; Materi
                 </h2>
                 <ul className="mt-4 space-y-2.5">
                   {program.syllabusItems.map((item, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-sm text-[#111827]">
+                    <li key={idx} className="flex items-start gap-2.5 text-xs text-[#111827] sm:text-sm">
                       <CheckCircle2
                         className="mt-0.5 h-4 w-4 shrink-0 text-[#00A650]"
                         aria-hidden="true"
@@ -210,15 +210,15 @@ export default async function ProgramDetailPage({ params }: ProgramDetailPagePro
 
               {program.discountPrice !== null && program.discountPrice < program.price ? (
                 <div className="mt-2 flex flex-wrap items-baseline gap-3">
-                  <span className="font-heading text-3xl font-bold text-[#14532D]">
+                  <span className="font-heading text-2xl font-bold text-[#14532D] sm:text-3xl">
                     {formatRupiah(program.discountPrice)}
                   </span>
-                  <span className="text-base text-[#DC2626] line-through">
+                  <span className="text-sm text-[#DC2626] line-through sm:text-base">
                     {formatRupiah(program.price)}
                   </span>
                 </div>
               ) : (
-                <p className="mt-2 font-heading text-3xl font-bold text-[#14532D]">
+                <p className="mt-2 font-heading text-2xl font-bold text-[#14532D] sm:text-3xl">
                   {program.price > 0 ? formatRupiah(program.price) : 'Gratis / Konsultasi'}
                 </p>
               )}
