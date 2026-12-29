@@ -72,7 +72,7 @@ export function MainNavbar({ general }: MainNavbarProps) {
           <div key={item.href} className="group relative">
             <Link
               href={item.href}
-              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg transition-colors ${
+              className={`inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A650] focus-visible:ring-offset-2 motion-reduce:transition-none ${
                 ukuranRingkas ? 'px-2.5 py-1.5 text-[13px] font-medium' : 'px-3 py-1.5 text-sm font-medium'
               } ${
                 active
@@ -312,7 +312,7 @@ export function MainNavbar({ general }: MainNavbarProps) {
             <div className="flex items-center justify-end gap-2.5">
               <Link
                 href="/bantuan#kirim-tulisan"
-                className="hidden items-center gap-1.5 rounded-full border border-[#00A650] bg-[#F4F7F5] px-4 py-1.5 text-xs font-semibold text-[#14532D] transition-colors hover:bg-[#D1FAE5] sm:inline-flex"
+                className="hidden cursor-pointer items-center gap-1.5 rounded-full border border-[#00A650] bg-[#F4F7F5] px-4 py-1.5 text-xs font-semibold text-[#14532D] transition-colors hover:bg-[#D1FAE5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A650] focus-visible:ring-offset-2 motion-reduce:transition-none sm:inline-flex"
               >
                 <PenLine className="h-3.5 w-3.5 text-[#00A650]" aria-hidden="true" />
                 <span>Kirim Tulisan</span>
@@ -322,7 +322,7 @@ export function MainNavbar({ general }: MainNavbarProps) {
                 type="button"
                 onClick={() => setSearchOpen((prev) => !prev)}
                 aria-label="Cari artikel dan esai"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E5E7EB] text-[#111827] transition-colors hover:border-[#14532D] hover:bg-[#F4F7F5] hover:text-[#14532D]"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E5E7EB] text-[#111827] transition-colors hover:border-[#14532D] hover:bg-[#F4F7F5] hover:text-[#14532D] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A650] focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none"
               >
                 <Search className="h-4 w-4" />
               </button>
@@ -332,7 +332,7 @@ export function MainNavbar({ general }: MainNavbarProps) {
                 onClick={() => setMobileOpen((prev) => !prev)}
                 aria-expanded={mobileOpen}
                 aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E7EB] text-[#111827] hover:bg-[#F4F7F5] xl:hidden"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#E5E7EB] text-[#111827] transition-colors hover:bg-[#F4F7F5] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A650] focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none xl:hidden"
               >
                 {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>

@@ -347,7 +347,7 @@ export function AdSlotsManager({ adSlots }: AdSlotsManagerProps) {
 
         {adSlots.length === 0 ? (
           <p className="mt-4 text-sm text-[#4B5563]">
-            Belum ada slot iklan yang dibuat. Saat tidak ada banner aktif, area iklan di Beranda dan Artikel otomatis kolaps tanpa ruang kosong.
+            Belum ada slot iklan yang dibuat. Saat tidak ada banner aktif, area iklan di Beranda dan Artikel akan menampilkan placeholder ADVERTISEMENT.
           </p>
         ) : (
           <div className="mt-4 overflow-x-auto">
