@@ -263,13 +263,15 @@ export const getHomepageData = unstable_cache(
         latestArticles: FALLBACK_EDITORS_PICKS.slice(0, 3),
         featuredPrograms: FALLBACK_PROGRAMS,
         homeMiddleAd: null as ActiveAdSlot | null,
+        homeSidebarAd: null as ActiveAdSlot | null,
       };
     }
 
     try {
       const now = new Date();
 
-      const [headlineRows, editorsRows, latestRows, programRows, adRows] = await Promise.all([
+      const [headlineRows, editorsRows, latestRows, programRows, adRows, sidebarAdRows] =
+        await Promise.all([
         db
           .select({
             id: articles.id,
@@ -381,6 +383,25 @@ export const getHomepageData = unstable_cache(
             )
           )
           .limit(1),
+
+        db
+          .select({
+            id: adSlots.id,
+            title: adSlots.title,
+            imageDesktopUrl: adSlots.imageDesktopUrl,
+            imageMobileUrl: adSlots.imageMobileUrl,
+            targetUrl: adSlots.targetUrl,
+          })
+          .from(adSlots)
+          .where(
+            and(
+              eq(adSlots.placement, 'article_sidebar'),
+              eq(adSlots.isActive, true),
+              lte(adSlots.startDate, now),
+              gte(adSlots.endDate, now)
+            )
+          )
+          .limit(1),
       ]);
 
       const mapArticle = (row: (typeof headlineRows)[number]): PublicArticleSummary => ({
@@ -410,6 +431,7 @@ export const getHomepageData = unstable_cache(
         latestArticles,
         featuredPrograms,
         homeMiddleAd: adRows[0] ?? null,
+        homeSidebarAd: sidebarAdRows[0] ?? null,
       };
     } catch {
       return {
@@ -418,6 +440,7 @@ export const getHomepageData = unstable_cache(
         latestArticles: FALLBACK_EDITORS_PICKS.slice(0, 3),
         featuredPrograms: FALLBACK_PROGRAMS,
         homeMiddleAd: null as ActiveAdSlot | null,
+        homeSidebarAd: null as ActiveAdSlot | null,
       };
     }
   },

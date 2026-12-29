@@ -36,17 +36,20 @@ export function HeroFeaturedSlider({ slides, intervalMs = 6000 }: HeroFeaturedSl
   const nomorAktif = String(activeIndex + 1).padStart(2, '0');
   const totalSlide = String(slides.length).padStart(2, '0');
 
+  const tombolSliderClass =
+    'inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-all duration-200 hover:bg-white/25 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A650] focus-visible:ring-offset-2 focus-visible:ring-offset-black/70 motion-reduce:transform-none motion-reduce:transition-none';
+
   return (
-    <article className="relative overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#14532D] text-white shadow-sm">
-      {/* Latar gambar sampul dengan gradasi gelap dari bawah, atau gradasi editorial jika tanpa sampul */}
+    <article className="group relative overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#14532D] text-white shadow-sm">
       {current.coverImageUrl ? (
         <>
           <Image
+            key={current.coverImageUrl}
             src={current.coverImageUrl}
             alt={current.title}
             fill
             sizes="(max-width: 1024px) 100vw, 66vw"
-            className="object-cover"
+            className="animasi-transisi-halus object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transform-none motion-reduce:transition-none"
             priority
           />
           <div
@@ -61,29 +64,30 @@ export function HeroFeaturedSlider({ slides, intervalMs = 6000 }: HeroFeaturedSl
         />
       )}
 
-      <div className="relative z-10 flex min-h-[380px] flex-col justify-between p-6 sm:min-h-[430px] sm:p-8">
-        {/* Badge Kategori Tunggal di Kiri Atas */}
+      <div className="relative z-10 flex min-h-[360px] flex-col justify-between p-5 sm:min-h-[430px] sm:p-7 lg:p-8">
         <div className="flex items-center justify-between gap-3">
           <span className="inline-flex items-center rounded-full bg-[#00A650] px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-xs">
             {current.categoryName}
           </span>
         </div>
 
-        {/* Konten Bawah Seragam (Judul, Ringkasan, Metadata & Kontrol) */}
-        <div className="mt-auto pt-10">
-          <div className="max-w-2xl">
-            <h1 className="line-clamp-2 font-heading text-2xl font-bold leading-tight text-white sm:text-3xl">
-              <Link href={href} className="hover:underline">
+        <div className="mt-auto pt-8 sm:pt-10">
+          <div key={current.id} className="animasi-transisi-halus max-w-2xl">
+            <h1 className="line-clamp-2 font-heading text-xl font-bold leading-tight text-white sm:text-3xl lg:text-4xl">
+              <Link
+                href={href}
+                className="cursor-pointer rounded hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A650] focus-visible:ring-offset-2 focus-visible:ring-offset-black/70"
+              >
                 {current.title}
               </Link>
             </h1>
-            <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-white/85 sm:text-base">
+            <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/85 sm:mt-2.5 sm:text-sm lg:text-base">
               {current.excerpt}
             </p>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-white/90">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 sm:mt-5 sm:gap-4">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] text-white/90 sm:text-xs">
               <span className="font-semibold text-white">{current.authorName}</span>
               <span className="h-1.5 w-1.5 rounded-full bg-[#00A650]" aria-hidden="true" />
               <span className="text-white/80">{formattedDate}</span>
@@ -105,10 +109,10 @@ export function HeroFeaturedSlider({ slides, intervalMs = 6000 }: HeroFeaturedSl
                       type="button"
                       onClick={() => setActiveIndex(idx)}
                       aria-label={`Slide ${idx + 1}`}
-                      className={`h-2 rounded-full transition-all ${
+                      className={`h-2 cursor-pointer rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00A650] motion-reduce:transition-none ${
                         idx === activeIndex
                           ? 'w-5 bg-[#00A650]'
-                          : 'w-2 bg-white/35 hover:bg-white/70'
+                          : 'w-2 bg-white/35 hover:bg-white/75'
                       }`}
                     />
                   ))}
@@ -121,7 +125,7 @@ export function HeroFeaturedSlider({ slides, intervalMs = 6000 }: HeroFeaturedSl
                       setActiveIndex((prev) => (prev - 1 + slides.length) % slides.length)
                     }
                     aria-label="Slide sebelumnya"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
+                    className={tombolSliderClass}
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -129,7 +133,7 @@ export function HeroFeaturedSlider({ slides, intervalMs = 6000 }: HeroFeaturedSl
                     type="button"
                     onClick={() => setActiveIndex((prev) => (prev + 1) % slides.length)}
                     aria-label="Slide berikutnya"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
+                    className={tombolSliderClass}
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>

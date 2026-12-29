@@ -36,8 +36,15 @@ h1, h2, h3, h4, h5, h6 {
 
 .article-prose {
   color: var(--color-text-primary);
-  font-size: 1.0625rem;
-  line-height: 1.8;
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+
+@media (min-width: 640px) {
+  .article-prose {
+    font-size: 1.0625rem;
+    line-height: 1.8;
+  }
 }
 
 .article-prose h2 {
@@ -119,4 +126,25 @@ h1, h2, h3, h4, h5, h6 {
 .tiptap-editor-content .ProseMirror-selectednode {
   outline: 2px solid #00a650;
   border-radius: 0.5rem;
+}
+
+@keyframes transisiHalus {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animasi-transisi-halus {
+  animation: transisiHalus 260ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animasi-transisi-halus {
+    animation: none;
+  }
 }

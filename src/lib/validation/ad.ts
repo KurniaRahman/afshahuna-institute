@@ -17,7 +17,7 @@ export interface AdminAdSlotItem {
 
 export const AD_PLACEMENT_LABELS: Record<AdPlacement, string> = {
   home_middle: 'Beranda Tengah (home_middle)',
-  article_sidebar: 'Sidebar Artikel/Esai (article_sidebar)',
+  article_sidebar: 'Sidebar Beranda & Artikel (article_sidebar)',
   article_bottom: 'Bawah Artikel/Esai (article_bottom)',
 };
 

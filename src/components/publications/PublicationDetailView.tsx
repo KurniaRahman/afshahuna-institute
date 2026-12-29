@@ -63,11 +63,11 @@ export function PublicationDetailView({ article, siteUrl }: PublicationDetailVie
                 </span>
               </div>
 
-              <h1 className="font-heading text-3xl font-bold leading-tight text-[#111827] sm:text-4xl">
+              <h1 className="font-heading text-2xl font-bold leading-tight text-[#111827] sm:text-3xl lg:text-4xl">
                 {article.title}
               </h1>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#4B5563]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#4B5563] sm:text-sm">
                 <span className="inline-flex items-center gap-1.5 font-medium text-[#111827]">
                   <User className="h-4 w-4 text-[#14532D]" aria-hidden="true" />
                   <span>{authorDisplay}</span>
@@ -203,8 +203,8 @@ export function PublicationDetailView({ article, siteUrl }: PublicationDetailVie
 
             <ShareButtons title={article.title} url={canonicalUrl} />
 
-            {/* Slot Iklan Bawah Artikel (article_bottom) - otomatis kolaps bila nonaktif */}
-            <AdBannerSlot ad={article.bottomAd} />
+            {/* Slot Iklan Bawah Artikel (article_bottom) */}
+            <AdBannerSlot ad={article.bottomAd} tanpaWrapperLuar />
           </article>
 
           {/* Sidebar Kanan (4 Kolom) */}
@@ -248,25 +248,6 @@ export function PublicationDetailView({ article, siteUrl }: PublicationDetailVie
                 </ul>
               )}
             </div>
-
-            {/* Slot Iklan Sidebar (article_sidebar) - otomatis kolaps bila nonaktif */}
-            {article.sidebarAd && (
-              <a
-                href={article.sidebarAd.targetUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F4F7F5]"
-              >
-                <div className="relative aspect-[6/5] w-full">
-                  <Image
-                    src={article.sidebarAd.imageDesktopUrl}
-                    alt={article.sidebarAd.title}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-              </a>
-            )}
 
             {/* Rekomendasi 1 Program Kelas Relevan */}
             <div className="rounded-xl border border-[#E5E7EB] bg-[#F4F7F5] p-5">
@@ -317,6 +298,9 @@ export function PublicationDetailView({ article, siteUrl }: PublicationDetailVie
                 </div>
               )}
             </div>
+
+            {/* Slot Iklan Sidebar Artikel/Esai (article_sidebar) */}
+            <AdBannerSlot ad={article.sidebarAd} tanpaWrapperLuar ukuran="sidebar" />
           </aside>
         </div>
       </div>

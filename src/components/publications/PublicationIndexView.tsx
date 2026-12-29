@@ -1,6 +1,6 @@
-import Image from 'next/image';
 import Link from 'next/link';
-import { BookOpen, Calendar, Clock, FileText, Search, User } from 'lucide-react';
+import { BookOpen, Search } from 'lucide-react';
+import { KartuPublikasi } from '@/components/publications/KartuPublikasi';
 import type { PublicationIndexResult } from '@/lib/data/public-articles';
 import type { ArticleType } from '@/lib/data/publications';
 
@@ -40,13 +40,6 @@ export function PublicationIndexView({
     return qs ? `${basePath}?${qs}` : basePath;
   };
 
-  const formatDate = (iso: string) =>
-    new Intl.DateTimeFormat('id-ID', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    }).format(new Date(iso));
-
   return (
     <main className="pb-16">
       <section className="border-b border-[#E5E7EB] bg-[#F4F7F5] py-8">
@@ -59,8 +52,8 @@ export function PublicationIndexView({
             <span className="font-semibold text-[#14532D]">{heading}</span>
           </nav>
 
-          <h1 className="mt-2 font-heading text-3xl font-bold text-[#111827]">{heading}</h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-[#4B5563]">{subtitle}</p>
+          <h1 className="mt-2 font-heading text-2xl font-bold text-[#111827] sm:text-3xl">{heading}</h1>
+          <p className="mt-1.5 max-w-2xl text-xs text-[#4B5563] sm:text-sm">{subtitle}</p>
         </div>
       </section>
 
@@ -185,78 +178,21 @@ export function PublicationIndexView({
           </div>
         ) : (
           <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {data.items.map((item) => {
-              const detailHref = `${basePath}/${item.slug}`;
-              return (
-                <article
-                  key={item.id}
-                  className="flex flex-col overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-sm transition-shadow hover:shadow-md"
-                >
-                  <Link href={detailHref} className="relative block aspect-video bg-[#F4F7F5]">
-                    {item.coverImageUrl ? (
-                      <Image
-                        src={item.coverImageUrl}
-                        alt={item.title}
-                        fill
-                        className="object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#14532D] to-[#1e6b3d] p-4 text-white">
-                        <span className="inline-block w-fit rounded bg-[#00A650] px-2 py-0.5 text-[11px] font-semibold">
-                          {item.categoryName}
-                        </span>
-                        <span className="line-clamp-2 font-heading text-sm font-bold text-white/95">
-                          {item.title}
-                        </span>
-                      </div>
-                    )}
-                  </Link>
-
-                  <div className="flex flex-1 flex-col justify-between p-5">
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="rounded-md bg-[#D1FAE5] px-2.5 py-0.5 text-xs font-semibold text-[#14532D]">
-                          {item.categoryName}
-                        </span>
-                        {item.hasPdf && (
-                          <span className="inline-flex items-center gap-1 rounded bg-[#F4F7F5] px-2 py-0.5 text-[11px] font-semibold text-[#14532D]">
-                            <FileText className="h-3 w-3 text-[#00A650]" aria-hidden="true" />
-                            PDF Kajian
-                          </span>
-                        )}
-                      </div>
-
-                      <h2 className="mt-3 font-heading text-lg font-bold leading-snug text-[#111827]">
-                        <Link href={detailHref} className="hover:text-[#14532D]">
-                          {item.title}
-                        </Link>
-                      </h2>
-
-                      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#4B5563]">
-                        {item.excerpt}
-                      </p>
-                    </div>
-
-                    <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E7EB] pt-3 text-xs text-[#4B5563]">
-                      <span className="inline-flex items-center gap-1 font-medium text-[#111827]">
-                        <User className="h-3.5 w-3.5 text-[#14532D]" aria-hidden="true" />
-                        {item.authorDisplayName}
-                      </span>
-                      <div className="flex items-center gap-2.5">
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                          {item.readingTimeMinutes}m
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                          {formatDate(item.publishedAt)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+            {data.items.map((item) => (
+              <KartuPublikasi
+                key={item.id}
+                href={`${basePath}/${item.slug}`}
+                judul={item.title}
+                ringkasan={item.excerpt}
+                coverImageUrl={item.coverImageUrl}
+                namaKategori={item.categoryName}
+                adaPdf={item.hasPdf}
+                namaPenulis={item.authorDisplayName}
+                tanggalTerbit={item.publishedAt}
+                estimasiBacaMenit={item.readingTimeMinutes}
+                headingLevel="h2"
+              />
+            ))}
           </div>
         )}
 
